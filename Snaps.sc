@@ -18,12 +18,19 @@ SnapsLibrary {
 		metadata = metaFile.parseYAMLFile;
 
 		metadata.keysValuesDo { |key, value|
-			var path;
+			var path, pitchClasses;
 			path = samplesDir +/+ (key ++ ".wav");
 			if (value["note_names"].isNil) {
 				Error("missing note_names").throw;
 			};
-			samplesToLoad = samplesToLoad.add((key: key, path: path, noteNames: value["note_names"]));
+			pitchClasses = value["note_names"].collect { |noteName|
+				this.parseNoteName(noteName)
+			};
+			samplesToLoad = samplesToLoad.add((
+				key: key,
+				path: path,
+				pitchClasses: pitchClasses,
+			));
 		};
 
 		this.loadSample;
@@ -33,13 +40,27 @@ SnapsLibrary {
 		if (samplesToLoad.size != 0) {
 			samplesToLoad[0][\key].postln;
 			samples[samplesToLoad[0][\key]] = (
-				noteNames: samplesToLoad[0][\noteNames],
+				pitchClasses: samplesToLoad[0][\pitchClasses],
 				buffer: Buffer.read(Server.default, samplesToLoad[0][\path], action: {
 					this.loadSample;
 				});
 			);
 			samplesToLoad = samplesToLoad[1..];
 		};
+	}
+
+	parseNoteName { |noteName|
+		var degree, accidental;
+		noteName = noteName.toLower;
+		degree = "cdefgab".indexOf(noteName[0]);
+		accidental = 0;
+		if(noteName.size > 1) {
+			accidental = switch(noteName[1])
+			{ $s } { 1 }
+			{ $f } { -1 }
+			{ 0 };
+		};
+		^([0, 2, 4, 5, 7, 9, 11][degree] + accidental) % 12;
 	}
 }
 
