@@ -1,9 +1,6 @@
-// SNAPS = Scale Navigator Particle System
-
 ~library = SnapsLibrary();
 
 ~library.loadNTStyle("~/music/samples/feldman_violin".standardizePath, "feldman_violin.json");
-~library.loadNTStyle("~/music/samples/sample-laboratory-master".standardizePath, "samples_data.json");
 
 (
 SynthDef(\bufMono, {
@@ -27,8 +24,8 @@ SynthDef(\bufStereo, {
 SynthDef(\fx, {
 	var snd;
 	snd = In.ar(0, 2);
-	snd = snd + (NHHall.ar(snd, 1) * -10.dbamp);
 	snd = Limiter.ar(snd);
+	snd = snd.clip2;
 	ReplaceOut.ar(\out.kr(0), snd);
 }).add;
 )
