@@ -1,4 +1,4 @@
-#SNaPS: Scale Navigator Particle System
+## SNAPS : Scale Navigator Particle System
 
 ## Intro
 
@@ -8,7 +8,7 @@ The Sample Particle's logic governs how the sample is played in real time: trans
 
 An important feature of the Sample Particle is that it comes into being within the harmonic context of the "Current Scale".
 
-## Triggering
+# Triggering
 
 When a Sample Particle is triggered, the pitches of its "pitch_classes" array is checked against the pitches of the Current Scale's "pitch_classes" array. 
 
