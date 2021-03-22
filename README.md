@@ -1,4 +1,4 @@
-## SNAPS : Scale Navigator Particle System
+# SNAPS : Scale Navigator Particle System
 
 ## Intro
 
@@ -8,7 +8,7 @@ The Sample Particle's logic governs how the sample is played in real time: trans
 
 An important feature of the Sample Particle is that it comes into being within the harmonic context of the "Current Scale".
 
-# Triggering
+## Triggering
 
 When a Sample Particle is triggered, the pitches of its "pitch_classes" array is checked against the pitches of the Current Scale's "pitch_classes" array. 
 
@@ -57,38 +57,46 @@ Once a Sample Particle System reaches a certain density (I.e. once a Sample Part
 
 Current Scale:
 
-Name: "C Diatonic"
+	Name: "C Diatonic"
 
-Pitch Classes: [0, 2, 4, 5, 7, 9, 11]
+	Pitch Classes: [0, 2, 4, 5, 7, 9, 11]
+
+
 
 Potential Sample Particle:
 
-Name: "weezer_guitar_dyad"
+	Name: "weezer_guitar_dyad"
 
-Pitch Classes: [1, 3]
+	Pitch Classes: [1, 3]
 
-Outcome: 
 
-"weezer_guitar_dyad" can be transposed by -1, 1, 4, 6, 8.
 
-8 = -4
+Outcome:
 
-possible transpositions: [-4, -1, 1, 4, 6]
+	"weezer_guitar_dyad" can be transposed by -1, 1, 4, 6, 8.
 
-choses either -1 or 1 at random because both are equally close.
+	8 = -4
 
-New Current Scale: 
+	possible transpositions: [-4, -1, 1, 4, 6]
 
-Name: "0,3 Hexatonic"
+	choses either -1 or 1 at random because both are equally close.
 
-Pitch Classes: [0, 3, 4, 7, 8, 11]
 
-Outcome: 
 
-"weezer_guitar_dyad" is a major 2nd, and "0,3 Hexatonic" contains no major 2nd. 
+New Current Scale:
 
-It does, however, contain the 3 pitch class. 
+	Name: "0,3 Hexatonic"
 
-No transposition.
+	Pitch Classes: [0, 3, 4, 7, 8, 11]
 
-band pass filter sweep in on ALL OCTAVES frequency that "3" represents, cutting out all frequency content. I guess this is more of a tooth comb filter of all octaves of the C# frequency.
+
+
+Outcome:
+
+	"weezer_guitar_dyad" is a major 2nd, and "0,3 Hexatonic" contains no major 2nd.
+
+	It does, however, contain the 3 pitch class (c#).
+
+	No transposition.
+
+	band pass filter sweep in on ALL OCTAVES frequency that "3" (c#) represents, cutting out all frequency content. I guess this is more of a tooth comb filter of all octaves of the c# frequency.
