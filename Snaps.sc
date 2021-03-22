@@ -13,6 +13,7 @@ SnapsSample {
 		buffer = argBuffer;
 		originalPitchClasses = argOriginalPitchClasses;
 		scale = argScale;
+		transposition = 0;
 		this.findTransposition;
 		if(active) {
 			synth = Synth(\buf, [buf: buffer, rate: transposition.midiratio]);
