@@ -64,18 +64,50 @@ SnapsLibrary {
 	}
 }
 
+SnapsParticles {
+	var <particles;
+
+	*new {
+		^super.new.init;
+	}
+
+	init {
+		particles = [];
+	}
+
+	add { |particle|
+		this.clean;
+		particles = particles.add(particle);
+		this.clean;
+	}
+
+	clean {
+		particles = particles.select { |particle|
+			particle.active and: { particle.synth.isPlaying }
+		};
+	}
+
+	setScale { |scale|
+		particles.do { |particle|
+			particle.setScale(scale);
+		}
+	}
+}
+
 SnapsParticle {
 	var scale;
+	var <key;
 	var <transposition;
 	var <buffer, <originalPitchClasses;
 	var <active;
-	var synth;
+	var <synth;
 
-	*new { |buffer, originalPitchClasses, scale|
-		^super.new.init(buffer, originalPitchClasses, scale);
+	*new { |key, buffer, originalPitchClasses, scale|
+		^super.new.init(key, buffer, originalPitchClasses, scale);
 	}
 
-	init { |argBuffer, argOriginalPitchClasses, argScale|
+	init { |argKey, argBuffer, argOriginalPitchClasses, argScale|
+		key = argKey;
 		buffer = argBuffer;
 		originalPitchClasses = argOriginalPitchClasses;
 		scale = argScale;

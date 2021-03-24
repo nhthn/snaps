@@ -35,13 +35,12 @@ SynthDef(\fx, {
 var setScale;
 var scale, particles;
 
-particles = [];
+particles = SnapsParticles();
 scale = [];
 
 setScale = { |argScale|
 	scale = argScale;
-	particles = particles.select { |particle| particle.active };
-	particles.do { |particle| particle.setScale(scale) };
+	particles.setScale(scale);
 };
 
 Routine {
@@ -60,13 +59,13 @@ Routine {
 		sample = ~library.samples[key];
 		key.post;
 		" ".post;
-		particle = SnapsParticle(sample[\buffer], sample[\pitchClasses], scale);
+		particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
 		if (particle.active) {
 			particle.transposition.postln;
 		} {
 			"NO TRANSPOSITION FOUND".postln;
 		};
-		particles = particles.add(particle);
+		particles.add(particle);
 		0.3.wait;
 	};
 } .play;
