@@ -60,7 +60,7 @@ Routine {
 		sample = ~library.samples[key];
 		key.post;
 		" ".post;
-		particle = SnapsSample(sample[\buffer], sample[\pitchClasses], scale);
+		particle = SnapsParticle(sample[\buffer], sample[\pitchClasses], scale);
 		if (particle.active) {
 			particle.transposition.postln;
 		} {

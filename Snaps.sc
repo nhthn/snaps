@@ -64,7 +64,7 @@ SnapsLibrary {
 	}
 }
 
-SnapsSample {
+SnapsParticle {
 	var scale;
 	var <transposition;
 	var <buffer, <originalPitchClasses;
