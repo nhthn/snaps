@@ -31,6 +31,9 @@ SynthDef(\fx, {
 }).add;
 )
 
+
+~scale = [0, 2, 4, 5, 7, 9, 11];
+
 (
 var setScale;
 var scale, particles;
@@ -62,8 +65,6 @@ Routine {
 		particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
 		if (particle.active) {
 			particle.transposition.postln;
-		} {
-			"NO TRANSPOSITION FOUND".postln;
 		};
 		particles.add(particle);
 		0.3.wait;
@@ -76,12 +77,12 @@ MIDIIn.connect(0, MIDIIn.findPort("Oxygen 49", "Oxygen 49 MIDI 1"));
 
 (
 var notes, pitchClasses, updatePitchClasses;
-notes = false ! 127;
+notes = false ! 128;
 
 updatePitchClasses = {
 	pitchClasses = [];
-	127.do { |i|
-		if(notes[i] and: { pitchClasses.includes(i % 12).not }) {
+	notes.do { |value, i|
+		if(value and: { pitchClasses.includes(i % 12).not }) {
 			pitchClasses = pitchClasses.add(i % 12);
 		};
 	};

@@ -77,8 +77,15 @@ SnapsParticles {
 
 	add { |particle|
 		this.clean;
-		particles = particles.add(particle);
-		this.clean;
+		if (particle.active.not) {
+			"no transposition found".postln;
+		} {
+			if(particles.any { |x| x.key == particle.key }) {
+				"already playing".postln;
+			} {
+				particles = particles.add(particle);
+			};
+		};
 	}
 
 	clean {
