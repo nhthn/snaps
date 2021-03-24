@@ -1,3 +1,116 @@
+Snaps {
+	*defineSynthDefs {
+		SynthDef(\bufMono, {
+			var snd;
+			snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
+			snd = Pan2.ar(snd, \pan.kr(0));
+			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
+			snd = snd * \amp.kr(-6.dbamp);
+			Out.ar(\out.kr(0), snd);
+		}).add;
+
+		SynthDef(\bufStereo, {
+			var snd;
+			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
+			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
+			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
+			snd = snd * \amp.kr(-6.dbamp);
+			Out.ar(\out.kr(0), snd);
+		}).add;
+
+		SynthDef(\fx, {
+			var snd;
+			snd = In.ar(0, 2);
+			snd = Limiter.ar(snd);
+			snd = snd.clip2;
+			ReplaceOut.ar(\out.kr(0), snd);
+		}).add;
+	}
+}
+
+SnapsPlayer {
+	var <scale;
+	var <particles;
+	var <maxParticles = 8;
+	var <>particlesPerSecond = 1.0;
+	var library;
+
+	*new { |library|
+		^super.new.init(library);
+	}
+
+	init { |argLibrary|
+		library = argLibrary;
+		scale = [];
+		particles = SnapsParticles(maxParticles: maxParticles);
+	}
+
+	scale_ { |argScale|
+		scale = argScale;
+		particles.setScale(scale);
+	}
+
+	maxParticles_ { |argMaxParticles|
+		maxParticles = argMaxParticles;
+		particles.maxParticles = maxParticles;
+	}
+
+	play {
+		Routine {
+			Synth.tail(nil, \fx);
+			Server.default.sync;
+			inf.do {
+				var key, sample, pitchClasses;
+				var particle;
+				key = library.samples.keys.choose;
+				sample = library.samples[key];
+				key.post;
+				" ".post;
+				particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
+				if (particle.active) {
+					particle.transposition.postln;
+				};
+				particles.add(particle);
+				(1 / particlesPerSecond).max(0.1).wait;
+			};
+		} .play;
+	}
+}
+
+SnapsMIDI {
+	var player;
+
+	*new { |player|
+		^super.new.init(player);
+	}
+
+	init { |argPlayer|
+		var notes, pitchClasses, updatePitchClasses;
+		player = argPlayer;
+
+		notes = false ! 128;
+
+		updatePitchClasses = {
+			pitchClasses = [];
+			notes.do { |value, i|
+				if(value and: { pitchClasses.includes(i % 12).not }) {
+					pitchClasses = pitchClasses.add(i % 12);
+				};
+			};
+			~scale = pitchClasses;
+		};
+
+		MIDIFunc.noteOn({ |val, num, chan, src|
+			notes[num] = true;
+			updatePitchClasses.();
+		});
+		MIDIFunc.noteOff({ |val, num, chan, src|
+			notes[num] = false;
+			updatePitchClasses.();
+		});
+	}
+}
+
 SnapsLibrary {
 	var <samples;
 	var samplesToLoad;
