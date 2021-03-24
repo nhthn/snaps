@@ -65,27 +65,34 @@ SnapsLibrary {
 }
 
 SnapsParticles {
+	var <>maxParticles;
 	var <particles;
 
-	*new {
-		^super.new.init;
+	*new { |maxParticles|
+		^super.new.init(maxParticles);
 	}
 
-	init {
+	init { |argMaxParticles|
+		maxParticles = argMaxParticles;
 		particles = [];
 	}
 
 	add { |particle|
 		this.clean;
+		if (particles.size >= maxParticles) {
+			"at maximum particles".postln;
+			^nil;
+		};
 		if (particle.active.not) {
 			"no transposition found".postln;
-		} {
-			if(particles.any { |x| x.key == particle.key }) {
-				"already playing".postln;
-			} {
-				particles = particles.add(particle);
-			};
+			^nil;
 		};
+		if(particles.any { |x| x.key == particle.key }) {
+			"already playing".postln;
+			^nil;
+		};
+		particles = particles.add(particle);
+		particle.play;
 	}
 
 	clean {
@@ -120,18 +127,20 @@ SnapsParticle {
 		scale = argScale;
 		transposition = 0;
 		this.findTransposition;
-		if(active) {
-			switch(buffer.numChannels)
-			{ 1 } {
-				synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio]);
-				NodeWatcher.register(synth);
-			}
-			{ 2 } {
-				synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio]);
-				NodeWatcher.register(synth);
-			} {
-				active = false;
-			};
+	}
+
+	play {
+		if (active.not) { ^nil };
+		switch(buffer.numChannels)
+		{ 1 } {
+			synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio]);
+			NodeWatcher.register(synth);
+		}
+		{ 2 } {
+			synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio]);
+			NodeWatcher.register(synth);
+		} {
+			active = false;
 		};
 	}
 

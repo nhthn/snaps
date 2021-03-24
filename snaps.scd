@@ -31,14 +31,18 @@ SynthDef(\fx, {
 }).add;
 )
 
-
+// You can edit these and re-run them while the below block of code is playing.
+(
 ~scale = [0, 2, 4, 5, 7, 9, 11];
+~maxParticles = 8;
+~particlesPerSecond = 1;
+)
 
 (
 var setScale;
 var scale, particles;
 
-particles = SnapsParticles();
+particles = SnapsParticles(maxParticles: ~maxParticles);
 scale = [];
 
 setScale = { |argScale|
@@ -53,6 +57,7 @@ Routine {
 		loop {
 			0.5.wait;
 			setScale.(~scale);
+			particles.maxParticles = ~maxParticles;
 		};
 	};
 	inf.do {
@@ -67,7 +72,7 @@ Routine {
 			particle.transposition.postln;
 		};
 		particles.add(particle);
-		0.3.wait;
+		(1 / ~particlesPerSecond).max(0.1).wait;
 	};
 } .play;
 )
