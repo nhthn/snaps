@@ -1,3 +1,25 @@
+CancellableTimer {
+	var <>action;
+	var cancelled = false;
+
+	*new { |delta, action, clock = (SystemClock)|
+		^super.new.init(delta, action, clock);
+	}
+
+	cancel {
+		cancelled = true;
+	}
+
+	init { |delta, argAction, clock|
+		action = argAction;
+		clock.sched(delta, {
+			if (cancelled.not) {
+				action.value;
+			};
+		});
+	}
+}
+
 Snaps {
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
@@ -79,6 +101,7 @@ SnapsPlayer {
 
 SnapsMIDI {
 	var player;
+	var timer;
 
 	*new { |player|
 		^super.new.init(player);
@@ -91,13 +114,18 @@ SnapsMIDI {
 		notes = false ! 128;
 
 		updatePitchClasses = {
-			pitchClasses = [];
-			notes.do { |value, i|
-				if(value and: { pitchClasses.includes(i % 12).not }) {
-					pitchClasses = pitchClasses.add(i % 12);
-				};
+			if(timer.notNil) {
+				timer.cancel;
 			};
-			~scale = pitchClasses;
+			timer = CancellableTimer(0.1, {
+				pitchClasses = [];
+				notes.do { |value, i|
+					if(value and: { pitchClasses.includes(i % 12).not }) {
+						pitchClasses = pitchClasses.add(i % 12);
+					};
+				};
+				player.scale = pitchClasses;
+			});
 		};
 
 		MIDIFunc.noteOn({ |val, num, chan, src|
