@@ -55,6 +55,7 @@ SnapsPlayer {
 	var <particles;
 	var <maxParticles = 8;
 	var <>particlesPerSecond = 1.0;
+	var <>weights = nil;
 	var library;
 
 	*new { |library|
@@ -84,15 +85,17 @@ SnapsPlayer {
 			inf.do {
 				var key, sample, pitchClasses;
 				var particle;
-				key = library.samples.keys.choose;
-				sample = library.samples[key];
-				key.post;
-				" ".post;
-				particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
-				if (particle.active) {
-					particle.transposition.postln;
+				key = library.chooseSample(weights);
+				if (key.notNil) {
+					sample = library.samples[key];
+					key.post;
+					" ".post;
+					particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
+					if (particle.active) {
+						particle.transposition.postln;
+					};
+					particles.add(particle);
 				};
-				particles.add(particle);
 				(1 / particlesPerSecond).max(0.1).wait;
 			};
 		} .play;
@@ -152,7 +155,7 @@ SnapsLibrary {
 		samplesToLoad = [];
 	}
 
-	loadNTStyle { |rootDir, metaFileName|
+	loadNTStyle { |category, rootDir, metaFileName|
 		var samplesDir, metaFile, metadata;
 		samplesDir = rootDir +/+ "samples";
 		metaFile = rootDir +/+ metaFileName;
@@ -168,6 +171,7 @@ SnapsLibrary {
 				this.parseNoteName(noteName)
 			};
 			samplesToLoad = samplesToLoad.add((
+				category: category,
 				key: key,
 				path: path,
 				pitchClasses: pitchClasses,
@@ -181,6 +185,7 @@ SnapsLibrary {
 		if (samplesToLoad.size != 0) {
 			samplesToLoad[0][\key].postln;
 			samples[samplesToLoad[0][\key]] = (
+				category: samplesToLoad[0][\category],
 				pitchClasses: samplesToLoad[0][\pitchClasses],
 				buffer: Buffer.read(Server.default, samplesToLoad[0][\path], action: {
 					this.loadSample;
@@ -202,6 +207,31 @@ SnapsLibrary {
 			{ 0 };
 		};
 		^([0, 2, 4, 5, 7, 9, 11][degree] + accidental) % 12;
+	}
+
+	chooseSample { |weights|
+		var theWeights, categories;
+		var keys, values, category;
+		theWeights = weights;
+		if(theWeights.isNil) {
+			theWeights = ();
+			categories = samples.values.collect { |sample|
+				sample[\category]
+			} .asSet;
+			categories.do { |category|
+				theWeights[category] = 1;
+			};
+		};
+		keys = theWeights.keys.asArray;
+		values = keys.collect { |key| theWeights[key] };
+		if (values.sum == 0) {
+			^nil;
+		};
+		values = values.normalizeSum;
+		category = keys.wchoose(values);
+		^samples.keys.select { |key|
+			samples[key][\category] == category;
+		} .choose;
 	}
 }
 
