@@ -134,11 +134,11 @@ SnapsMIDI {
 		MIDIFunc.noteOn({ |val, num, chan, src|
 			notes[num] = true;
 			updatePitchClasses.();
-		});
+		}, chan:5);
 		MIDIFunc.noteOff({ |val, num, chan, src|
 			notes[num] = false;
 			updatePitchClasses.();
-		});
+		}, chan:5);
 	}
 }
 
@@ -155,7 +155,7 @@ SnapsLibrary {
 		samplesToLoad = [];
 	}
 
-	loadNTStyle { |category, rootDir, metaFileName|
+	loadNTStyle { |category, rootDir, metaFileName = "samples_data.json"|
 		var samplesDir, metaFile, metadata;
 		samplesDir = rootDir +/+ "samples";
 		metaFile = rootDir +/+ metaFileName;
@@ -317,7 +317,7 @@ SnapsParticle {
 
 	findTransposition {
 		block { |break|
-			(transposition + [0, -1, 1, -2, -3, 2]).do { |transpose|
+			(transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6]).do { |transpose|
 				if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
 					transposition = transpose;
 					active = true;
