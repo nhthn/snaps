@@ -3,27 +3,69 @@ Snaps.defineSynthDefs;
 
 ~library = SnapsLibrary();
 
-~library.loadNTStyle(\rhcp, "~/git/samples/rhcp/".standardizePath, "rhcp_samples.json");
-~library.loadNTStyle(\ilyaf, "~/git/samples/ilyaf/".standardizePath, "ilyaf_samples.json");
-~library.loadNTStyle(\baritone, "~/git/samples/baritone_vowels/".standardizePath, "baritone_vowels_data.json");
+~library.loadNTStyle(\rhcp, "~/music/samples/rhcp/".standardizePath);
+~library.loadNTStyle(\long_drones, "~/music/samples/long_drones/".standardizePath);
+~library.loadNTStyle(\violin, "~/music/samples/feldman_violin".standardizePath);
+~library.loadNTStyle(\feldpiano, "~/music/samples/feldman_piano".standardizePath);
+~library.loadNTStyle(\ilyaf, "~/music/samples/ilyaf/".standardizePath);
+~library.loadNTStyle(\baritone, "~/music/samples/baritone_vowels/".standardizePath);
+~library.loadNTStyle(\godette, "~/music/samples/godette-samples/".standardizePath);
+~library.loadNTStyle(\cream, "~/music/samples/whiteroom/".standardizePath);
+~library.loadNTStyle(\strings, "~/music/samples/strings_misc".standardizePath);
+~library.loadNTStyle(\gong, "~/music/samples/gong".standardizePath);
+~library.loadNTStyle(\wildrose, "~/music/samples/wildrose".standardizePath);
+~library.loadNTStyle(\horns, "~/music/samples/holst_horns".standardizePath);
+~library.loadNTStyle(\piano, "~/music/samples/piano_misc".standardizePath);
+~library.loadNTStyle(\yoshimatsu, "~/music/samples/yoshimatsu_strings".standardizePath);
+~library.loadNTStyle(\flute, "~/music/samples/flute".standardizePath);
+~library.loadNTStyle(\voice, "~/music/samples/voice".standardizePath);
+~library.loadNTStyle(\reed, "~/music/samples/reed".standardizePath);
+~library.loadNTStyle(\bassflute, "~/music/samples/bassflute".standardizePath);
+~library.loadNTStyle(\enosynth, "~/music/samples/eno_synth".standardizePath);
+~library.loadNTStyle(\trills, "~/music/samples/trills".standardizePath);
+~library.loadNTStyle(\guitar, "~/music/samples/guitar".standardizePath);
+~library.loadNTStyle(\bells, "~/music/samples/prayerbowls".standardizePath);
+~library.loadNTStyle(\tak, "~/music/samples/takemitsu".standardizePath);
+
 
 ~player = SnapsPlayer(~library);
 ~player.play;
 
 // You can edit these and re-run them while playing.
 ~player.scale = [0, 2, 4, 5, 7, 9, 11];
-~player.maxParticles = 5;
-~player.particlesPerSecond = 1;
+~player.maxParticles = 400;
+~player.particlesPerSecond = 100;
 (
 ~player.weights = (
-	rhcp: 1,
-	ilyaf: 1,
-	baritone: 1,
+	rhcp: 0,
+	ilyaf: 0,
+	baritone: 0.01,
+	violin: 1,
+	cream: 0,
+	strings: 1,
+	yoshimatsu: 1,
+	long_drones: 1,
+	wildrose: 0,
+	piano: 0,
+	feldpiano: 1,
+	gong: 0.1,
+	voice:0,
+	flute:0,
+	reed:0,
+	bassflute:0.5,
+	enosynth:0,
+	godette:0,
+	horns:1,
+	trills:0,
+	guitar:0,
+	bells:2,
+	tak:1
 );
 )
 
 
 MIDIClient.init;
-MIDIIn.connect(0, MIDIIn.findPort("Oxygen 49", "Oxygen 49 MIDI 1"));
+MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
 
 SnapsMIDI(~player);
+~player.scale
