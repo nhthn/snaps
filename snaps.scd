@@ -1,8 +1,10 @@
+(
+~numPlayers = 3;
+Server.default.options.numOutputBusChannels = ~numPlayers * 2;
+)
+
 Server.default.boot;
 Snaps.defineSynthDefs;
-
-~
-Server.default.options.numOutputBusChannels = 6;
 
 ~library = SnapsLibrary();
 
@@ -30,18 +32,19 @@ Server.default.options.numOutputBusChannels = 6;
 ~library.loadNTStyle(\bells, "~/music/samples/prayerbowls".standardizePath);
 ~library.loadNTStyle(\tak, "~/music/samples/takemitsu".standardizePath);
 
-
-~player = SnapsPlayer(~library);
-~player.channelOffset = 2;
-~player.play;
-
-
-// You can edit these and re-run them while playing.
-~player.scale = [0, 2, 4, 5, 7, 9, 11];
-~player.maxParticles = 400;
-~player.particlesPerSecond = 10;
 (
-~player.weights = (
+~players = ~numPlayers.collect { SnapsPlayer(~library) };
+~players.do { |player, i|
+	player.channelOffset = i * 2;
+	player.scale = [0, 2, 4, 5, 7, 9, 11];
+	player.maxParticles = 1;
+	player.particlesPerSecond = 5;
+	player.play;
+};
+)
+
+(
+~players[0].weights = (
 	rhcp: 0,
 	ilyaf: 0,
 	baritone: 0.01,
@@ -68,8 +71,14 @@ Server.default.options.numOutputBusChannels = 6;
 );
 )
 
-
+(
 MIDIClient.init;
 MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
+)
 
-SnapsMIDI(~player, 5);
+(
+var channel = 6;
+~players.do { |player|
+	SnapsMIDI(player, channel - 1);
+};
+)
