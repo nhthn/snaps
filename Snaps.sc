@@ -57,6 +57,8 @@ SnapsPlayer {
 	var <>particlesPerSecond = 1.0;
 	var <>weights = nil;
 	var library;
+	var <>channelOffset = 0;
+
 
 	*new { |library|
 		^super.new.init(library);
@@ -90,7 +92,7 @@ SnapsPlayer {
 					sample = library.samples[key];
 					key.post;
 					" ".post;
-					particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale);
+					particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale, channelOffset);
 					if (particle.active) {
 						particle.transposition.postln;
 					};
@@ -286,29 +288,31 @@ SnapsParticle {
 	var <buffer, <originalPitchClasses;
 	var <active;
 	var <synth;
+	var <channelOffset;
 
-	*new { |key, buffer, originalPitchClasses, scale|
-		^super.new.init(key, buffer, originalPitchClasses, scale);
+	*new { |key, buffer, originalPitchClasses, scale, channelOffset|
+		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset);
 	}
 
-	init { |argKey, argBuffer, argOriginalPitchClasses, argScale|
+	init { |argKey, argBuffer, argOriginalPitchClasses, argScale, argChannelOffset|
 		key = argKey;
 		buffer = argBuffer;
 		originalPitchClasses = argOriginalPitchClasses;
 		scale = argScale;
 		transposition = 0;
 		this.findTransposition;
+		channelOffset = argChannelOffset;
 	}
 
 	play {
 		if (active.not) { ^nil };
 		switch(buffer.numChannels)
 		{ 1 } {
-			synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio]);
+			synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		}
 		{ 2 } {
-			synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio]);
+			synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		} {
 			active = false;

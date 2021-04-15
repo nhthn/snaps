@@ -29,12 +29,14 @@ Snaps.defineSynthDefs;
 
 
 ~player = SnapsPlayer(~library);
+~player.channelOffset = 2;
 ~player.play;
+
 
 // You can edit these and re-run them while playing.
 ~player.scale = [0, 2, 4, 5, 7, 9, 11];
 ~player.maxParticles = 400;
-~player.particlesPerSecond = 100;
+~player.particlesPerSecond = 10;
 (
 ~player.weights = (
 	rhcp: 0,
