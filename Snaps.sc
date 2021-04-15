@@ -107,14 +107,16 @@ SnapsPlayer {
 SnapsMIDI {
 	var player;
 	var timer;
+	var midiChannel;
 
-	*new { |player|
-		^super.new.init(player);
+	*new { |player, midiChannel|
+		^super.new.init(player, midiChannel);
 	}
 
-	init { |argPlayer|
+	init { |argPlayer, argMidiChannel|
 		var notes, pitchClasses, updatePitchClasses;
 		player = argPlayer;
+		midiChannel = argMidiChannel;
 
 		notes = false ! 128;
 
@@ -136,11 +138,11 @@ SnapsMIDI {
 		MIDIFunc.noteOn({ |val, num, chan, src|
 			notes[num] = true;
 			updatePitchClasses.();
-		}, chan:5);
+		}, chan: midiChannel);
 		MIDIFunc.noteOff({ |val, num, chan, src|
 			notes[num] = false;
 			updatePitchClasses.();
-		}, chan:5);
+		}, chan: midiChannel);
 	}
 }
 

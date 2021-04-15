@@ -1,6 +1,9 @@
 Server.default.boot;
 Snaps.defineSynthDefs;
 
+~
+Server.default.options.numOutputBusChannels = 6;
+
 ~library = SnapsLibrary();
 
 ~library.loadNTStyle(\rhcp, "~/music/samples/rhcp/".standardizePath);
@@ -69,5 +72,4 @@ Snaps.defineSynthDefs;
 MIDIClient.init;
 MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
 
-SnapsMIDI(~player);
-~player.scale
+SnapsMIDI(~player, 5);
