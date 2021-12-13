@@ -1,7 +1,7 @@
 (
 ~config = "config.json".resolveRelative.parseYAMLFile;
 ~numPlayers = ~config["players"].size;
-/*Server.default.options.memSize = ;*/
+Server.default.options.memSize =  8192 * 16; // memSize is 8192 by default
 Server.default.options.device = "Loopback Audio";
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
@@ -21,7 +21,7 @@ MIDIIn.connectAll;
 ~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
 )
 
-
+Server.default.options.memSize.postln;
 
 (
 ~scaleNavigatorMidiChannel = 5;
