@@ -171,7 +171,7 @@ SnapsLibrary {
 	loadCategory { |category|
 		this.loadNTStyle(
 			category,
-			json[\root].standardizePath +/+ json[\paths][category]
+			json["root"].standardizePath +/+ json["paths"][category.asString]
 		);
 	}
 
