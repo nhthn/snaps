@@ -1,6 +1,7 @@
 (
 ~config = "config.json".resolveRelative.parseYAMLFile;
 ~numPlayers = ~config["players"].size;
+/*Server.default.options.memSize = ;*/
 Server.default.options.device = "Loopback Audio";
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
@@ -17,7 +18,10 @@ MIDIClient.init;
 MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
 MIDIIn.connect(0, MIDIIn.findPort("MIDI Mix", "MIDI Mix"));
 MIDIIn.connectAll;
+~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
 )
+
+
 
 (
 ~scaleNavigatorMidiChannel = 5;
@@ -42,21 +46,23 @@ MIDIIn.connectAll;
 		timer = CancellableTimer(0.05, {
 			if (player.playing) {
 				player.stop;
+				"stop".postln;
 			} {
 				player.play;
+				"play".postln;
 			};
 		});
-	}, playerConfig["startStopMidiNote"].asInteger);
+	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
-	}, playerConfig["particlesPerSecondCC"].asInteger);
+	}, playerConfig["particlesPerSecondCC"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
-	}, playerConfig["maxParticlesCC"].asInteger);
+	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.weights = ();
 		player.weights[playerConfig["categories"][0].asSymbol] = val.linlin(0, 127, 1, 0);
 		player.weights[playerConfig["categories"][1].asSymbol] = val.linlin(0, 127, 0, 1);
-	}, playerConfig["categoriesCC"].asInteger);
+	}, playerConfig["categoriesCC"].asInteger, 0, ~srcID);
 };
 )
