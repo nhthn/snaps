@@ -1,4 +1,3 @@
-
 (
 ~config = "config.json".parseYAMLFile;
 ~numPlayers = ~config[\players].size;
@@ -27,12 +26,17 @@ MIDIIn.connectAll;
 	player = SnapsPlayer(~library);
 	player.channelOffset = i * 2;
 	player.weights = ();
+
+	playerConfig[\categories].do { |category|
+		~library.loadCategory(category.asSymbol);
+	};
+
 	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
 
 	MIDIFunc.noteOn({
 		if (player.playing) {
 			player.stop;
-		} else {
+		} {
 			player.play;
 		};
 	}, playerConfig[\startStopMidiNote]);
