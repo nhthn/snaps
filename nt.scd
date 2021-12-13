@@ -22,6 +22,7 @@ MIDIIn.connectAll;
 (
 ~scaleNavigatorMidiChannel = 5;
 ~players = ~numPlayers.collect { |i|
+	var timer;
 	var playerConfig = ~config["players"][i];
 	var player;
 	player = SnapsPlayer(~library);
@@ -35,11 +36,16 @@ MIDIIn.connectAll;
 	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
 
 	MIDIFunc.noteOn({
-		if (player.playing) {
-			player.stop;
-		} {
-			player.play;
+		if (timer.notNil) {
+			timer.cancel;
 		};
+		timer = CancellableTimer(0.05, {
+			if (player.playing) {
+				player.stop;
+			} {
+				player.play;
+			};
+		});
 	}, playerConfig["startStopMidiNote"].asInteger);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
