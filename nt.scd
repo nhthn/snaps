@@ -40,17 +40,17 @@ MIDIIn.connectAll;
 		} {
 			player.play;
 		};
-	}, playerConfig["startStopMidiNote"]);
+	}, playerConfig["startStopMidiNote"].asInteger);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
-	}, playerConfig["particlesPerSecondCC"]);
+	}, playerConfig["particlesPerSecondCC"].asInteger);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
-	}, playerConfig["maxParticlesCC"]);
+	}, playerConfig["maxParticlesCC"].asInteger);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.weights = ();
 		player.weights[playerConfig["categories"][0].asSymbol] = val.linlin(0, 127, 1, 0);
 		player.weights[playerConfig["categories"][1].asSymbol] = val.linlin(0, 127, 0, 1);
-	}, playerConfig["categoriesCC"]);
+	}, playerConfig["categoriesCC"].asInteger);
 };
 )
