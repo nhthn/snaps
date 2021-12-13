@@ -1,5 +1,7 @@
 ## SNAPS
 
+SNAPS is the Scale Navigator Particle System. It is a real-time sound collager that selects and plays samples in-key using tagged pitch information.
+
 To install:
 
 - Launch SuperCollider IDE.
