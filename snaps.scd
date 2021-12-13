@@ -3,34 +3,13 @@
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
 
+(
 Server.default.boot;
 Snaps.defineSynthDefs;
 
 ~library = SnapsLibrary();
-
-~library.loadNTStyle(\rhcp, "~/music/samples/rhcp/".standardizePath);
-~library.loadNTStyle(\long_drones, "~/music/samples/long_drones/".standardizePath);
-~library.loadNTStyle(\violin, "~/music/samples/feldman_violin".standardizePath);
-~library.loadNTStyle(\feldpiano, "~/music/samples/feldman_piano".standardizePath);
-~library.loadNTStyle(\ilyaf, "~/music/samples/ilyaf/".standardizePath);
-~library.loadNTStyle(\baritone, "~/music/samples/baritone_vowels/".standardizePath);
-~library.loadNTStyle(\godette, "~/music/samples/godette-samples/".standardizePath);
-~library.loadNTStyle(\cream, "~/music/samples/whiteroom/".standardizePath);
-~library.loadNTStyle(\strings, "~/music/samples/strings_misc".standardizePath);
-~library.loadNTStyle(\gong, "~/music/samples/gong".standardizePath);
-~library.loadNTStyle(\wildrose, "~/music/samples/wildrose".standardizePath);
-~library.loadNTStyle(\horns, "~/music/samples/holst_horns".standardizePath);
-~library.loadNTStyle(\piano, "~/music/samples/piano_misc".standardizePath);
-~library.loadNTStyle(\yoshimatsu, "~/music/samples/yoshimatsu_strings".standardizePath);
-~library.loadNTStyle(\flute, "~/music/samples/flute".standardizePath);
-~library.loadNTStyle(\voice, "~/music/samples/voice".standardizePath);
-~library.loadNTStyle(\reed, "~/music/samples/reed".standardizePath);
-~library.loadNTStyle(\bassflute, "~/music/samples/bassflute".standardizePath);
-~library.loadNTStyle(\enosynth, "~/music/samples/eno_synth".standardizePath);
-~library.loadNTStyle(\trills, "~/music/samples/trills".standardizePath);
-~library.loadNTStyle(\guitar, "~/music/samples/guitar".standardizePath);
-~library.loadNTStyle(\bells, "~/music/samples/prayerbowls".standardizePath);
-~library.loadNTStyle(\tak, "~/music/samples/takemitsu".standardizePath);
+~library.loadJSON("library.json");
+)
 
 (
 ~players = ~numPlayers.collect { SnapsPlayer(~library) };

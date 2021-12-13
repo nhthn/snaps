@@ -1,0 +1,110 @@
+{
+    "root": "~/music/samples",
+    "paths": {
+        "soft": "piano_soft",
+        "feldpiano": "feldman_piano",
+        "sarabande": "sarabande",
+        "wildrose": "wildrose",
+
+        "telefunken": "telefunken",
+        "royer": "royer",
+        "feedback": "feedback",
+        "saw": "saw",
+
+        "prophet_false": "prophet_false",
+        "prophet_wait": "prophet_wait",
+        "prophet_prick": "prophet_prick",
+
+        "artificial": "artificial",
+        "Salicet": "Salicet",
+
+        "tenorhorn": "tenorhorn",
+        "chofar": "chofar",
+        "bagpipe": "bagpipe",
+        "altosax": "altosax",
+        "scelsi": "scelsi_pezzi",
+        "long_drones": "long_drones",
+        "dij": "dij",
+
+        "ChamberStrings": "ChamberStrings",
+        "cassette": "cassette",
+        "lofiStringTapes": "lofiStringTapes",
+
+        "medieval_duet": "medieval_duet",
+        "handel": "strings_handel",
+        "grieg": "strings_grieg",
+        "jicello": "jicello",
+        "m3": "m3",
+        "textures": "strings_textures",
+        "yoshimatsu": "yoshimatsu_strings",
+        "violin": "feldman_violin",
+        "corelli": "strings_corelli",
+        "desplat": "strings_desplat",
+        "transylvania": "transylvania",
+        "catalani": "catalani",
+
+        "guitar_licks": "guitar_licks",
+        "sax_riffs": "sax_riffs",
+        "trombone_blues": "trombone_blues",
+        "horns": "holst_horns",
+
+        "only": "only",
+        "descartes": "descartes",
+        "feldvoice": "feldman_voice",
+        "debussy_voice": "debussy_voice",
+        "kyrie": "kyrie",
+        "agnus": "agnus",
+        "frondens": "frondens",
+        "quam": "quam",
+        "salveregina": "salveregina",
+        "tantumergum": "tantumergum",
+        "choirchords": "choirchords",
+
+        "overtone": "overtone",
+        "vowelmorph": "vowelmorph",
+        "tanner_pianissimo": "tanner_pianissimo",
+        "nathan_baritone": "nathan_baritone",
+        "fifths": "fifths",
+        "nathan_bass": "nathan_bass",
+        "irinabrochin": "irinabrochin",
+
+
+        "native_flute": "native_flute",
+        "panflute": "panflute",
+        "flute": "flute",
+        "chineserecorder": "chineserecorder",
+        "bassflute": "bassflute",
+        "trills": "trills",
+        "tape_flute_hi": "tape_flute_hi",
+
+        "enosynth": "eno_synth",
+
+
+        "pop_rock": "pop_rock",
+        "pop_synth": "pop_synth",
+
+        "Heliospan": "Heliospan",
+        "HumanIndustry": "HumanIndustry",
+        "DiamondLights": "DiamondLights",
+        "reed": "reed",
+
+        "cream": "whiteroom",
+        "rhcp": "rhcp",
+        "droplets": "droplets",
+        "powerchord": "powerchord",
+        "guitar": "guitar",
+        "banjo": "banjo",
+        "DblBass": "DblBass",
+        "brodero": "brodero",
+        "godette": "godette-samples",
+        "tremolo": "tremolo_oct",
+        "mandolin_tremolo": "mandolin_tremolo",
+
+        "mamamia": "mamamia",
+        "sax": "sax_slaptongue",
+        "musicbox": "musicbox",
+        "bells": "prayerbowls",
+        "chimes": "chimes",
+        "gong": "gong"
+    }
+}

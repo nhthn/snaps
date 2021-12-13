@@ -1,0 +1,11 @@
+{
+    "players": [
+        {
+            "startStopMidiNote": 1,
+            "particlesPerSecondCC": 30,
+            "maxParticlesCC": 31,
+            "categoryCC": 32,
+            "categories": ["banjo", "rhcp"]
+        }
+    ]
+}

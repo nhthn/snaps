@@ -1,0 +1,51 @@
+
+(
+~config = "config.json".parseYAMLFile;
+~numPlayers = ~config[\players].size;
+Server.default.options.device = "Loopback Audio";
+Server.default.options.numOutputBusChannels = ~numPlayers * 2;
+)
+
+(
+Server.default.boot;
+Snaps.defineSynthDefs;
+~library = SnapsLibrary();
+~library.loadJSON("library.json");
+)
+
+(
+MIDIClient.init;
+MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
+MIDIIn.connect(0, MIDIIn.findPort("MIDI Mix", "MIDI Mix"));
+MIDIIn.connectAll;
+)
+
+(
+~scaleNavigatorMidiChannel = 5;
+~players = ~numPlayers.collect { |player, i|
+	var playerConfig = ~config[\players][i];
+	player = SnapsPlayer(~library);
+	player.channelOffset = i * 2;
+	player.weights = ();
+	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
+
+	MIDIFunc.noteOn({
+		if (player.playing) {
+			player.stop;
+		} else {
+			player.play;
+		};
+	}, playerConfig[\startStopMidiNote]);
+	MIDIFunc.cc({ |val, num, chan, source|
+		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
+	}, playerConfig[\particlesPerSecondCC]);
+	MIDIFunc.cc({ |val, num, chan, source|
+		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
+	}, playerConfig[\maxParticlesCC]);
+	MIDIFunc.cc({ |val, num, chan, source|
+		player.weights = ();
+		weights[playerConfig[\categories][0].asSymbol] = val.linlin(0, 127, 1, 0);
+		weights[playerConfig[\categories][1].asSymbol] = val.linlin(0, 127, 0, 1);
+	}, playerConfig[\categoriesCC]);
+};
+)

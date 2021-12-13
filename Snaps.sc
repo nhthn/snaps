@@ -58,6 +58,7 @@ SnapsPlayer {
 	var <>weights = nil;
 	var library;
 	var <>channelOffset = 0;
+	var <playing = false;
 
 
 	*new { |library|
@@ -80,11 +81,14 @@ SnapsPlayer {
 		particles.maxParticles = maxParticles;
 	}
 
+	stop {
+		playing = false;
+	}
+
 	play {
+		playing = true;
 		Routine {
-			Synth.tail(nil, \fx);
-			Server.default.sync;
-			inf.do {
+			{ playing }.while {
 				var key, sample, pitchClasses;
 				var particle;
 				key = library.chooseSample(weights);
@@ -149,6 +153,7 @@ SnapsMIDI {
 SnapsLibrary {
 	var <samples;
 	var samplesToLoad;
+	var json;
 
 	*new {
 		^super.new.init;
@@ -157,6 +162,17 @@ SnapsLibrary {
 	init {
 		samples = ();
 		samplesToLoad = [];
+	}
+
+	loadJSON { |jsonFile|
+		json = jsonFile.parseYAMLFile;
+	}
+
+	loadCategory { |category|
+		this.loadNTStyle(
+			category,
+			json[\root].standardizePath +/+ json[\paths][category]
+		);
 	}
 
 	loadNTStyle { |category, rootDir, metaFileName = "samples_data.json"|
