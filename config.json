@@ -2,10 +2,59 @@
     "players": [
         {
             "startStopMidiNote": 1,
-            "particlesPerSecondCC": 30,
-            "maxParticlesCC": 31,
-            "categoryCC": 32,
-            "categories": ["banjo", "rhcp"]
+            "particlesPerSecondCC": 16,
+            "maxParticlesCC": 17,
+            "categoriesCC": 18,
+            "categories": ["chimes", "bells"]
+        },
+        {
+            "startStopMidiNote": 4,
+            "particlesPerSecondCC": 20,
+            "maxParticlesCC": 21,
+            "categoriesCC": 22,
+            "categories": ["droplets", "brodero"]
+        },
+        {
+            "startStopMidiNote": 7,
+            "particlesPerSecondCC": 24,
+            "maxParticlesCC": 25,
+            "categoriesCC": 26,
+            "categories": ["overtone", "tantumergum"]
+        },
+        {
+            "startStopMidiNote": 10,
+            "particlesPerSecondCC": 28,
+            "maxParticlesCC": 29,
+            "categoriesCC": 30,
+            "categories": ["chineserecorder", "sax_riffs"]
+        },
+        {
+            "startStopMidiNote": 13,
+            "particlesPerSecondCC": 46,
+            "maxParticlesCC": 47,
+            "categoriesCC": 48,
+            "categories": ["horns", "trombone_blues"]
+        },
+        {
+            "startStopMidiNote": 16,
+            "particlesPerSecondCC": 50,
+            "maxParticlesCC": 51,
+            "categoriesCC": 52,
+            "categories": ["dij"]
+        },
+        {
+            "startStopMidiNote": 19,
+            "particlesPerSecondCC": 54,
+            "maxParticlesCC": 55,
+            "categoriesCC": 56,
+            "categories": ["bassflute"]
+        },
+        {
+            "startStopMidiNote": 22,
+            "particlesPerSecondCC": 58,
+            "maxParticlesCC": 59,
+            "categoriesCC": 60,
+            "categories": ["fifths", "nathan_baritone"]
         }
     ]
 }
