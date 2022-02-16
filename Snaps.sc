@@ -40,6 +40,15 @@ Snaps {
 			Out.ar(\out.kr(0), snd);
 		}).add;
 
+		SynthDef(\loopStereo, {
+			var snd;
+			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), loop: 1);
+			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
+			snd = snd * Env.asr(0.1, 1, 0.1).ar(Done.freeSelf, \gate.kr(1));
+			snd = snd * \amp.kr(-6.dbamp);
+			Out.ar(\out.kr(0), snd);
+		}).add;
+
 		SynthDef(\fx, {
 			var snd;
 			snd = In.ar(0, 2);
@@ -362,5 +371,90 @@ SnapsParticle {
 				synth.set(\rate, transposition.midiratio);
 			};
 		};
+	}
+}
+
+SnapsLoopPlayer {
+	var <scale;
+	var library;
+	var <>category;
+	var <>channelOffset = 0;
+	var <playing = false;
+	var <>index = 0;
+
+	var synth;
+	var transposition;
+
+	*new { |library|
+		^super.new.init(library);
+	}
+
+	init { |argLibrary|
+		library = argLibrary;
+		scale = [];
+
+		transposition = 0;
+	}
+
+	scale_ { |argScale|
+		scale = argScale;
+		this.onScaleChange;
+	}
+
+	stop {
+		playing = false;
+		this.stopSynth;
+	}
+
+	play {
+		playing = true;
+		this.onScaleChange;
+	}
+
+	stopSynth {
+		if (synth.notNil) {
+			synth.set(\gate, 0);
+		};
+	}
+
+	onScaleChange {
+		var keys, transpositions, key, buffer;
+
+		this.stopSynth;
+
+		keys = library.samples.keys.asList.sort;
+		transpositions = keys.collect { |key|
+			this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
+		};
+		transpositions.postln;
+		transposition = nil;
+		block { |break|
+			transpositions.do { |transpose, i|
+				if (transpose.notNil) {
+					transposition = transpose;
+					key = keys[i];
+					break.value;
+				};
+			};
+		};
+		if (transposition.isNil) {
+			"No samples found".postln;
+			^this;
+		};
+		buffer = library.samples[key][\buffer];
+
+		"Looping sample '%' with transposition %".format(key, transposition).postln;
+		Server.default.makeBundle(Server.default.latency, {
+			synth = Synth(\loopStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+		});
+	}
+
+	findTransposition { |lastTransposition, originalPitchClasses, scale|
+		(lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6]).do { |transpose|
+			if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
+				^transpose;
+			};
+		};
+		^nil;
 	}
 }
