@@ -1,6 +1,8 @@
 {
     "root": "~/music/samples",
     "paths": {
+		"trichords": "trichords",
+
         "soft": "piano_soft",
         "feldpiano": "feldman_piano",
         "sarabande": "sarabande",
