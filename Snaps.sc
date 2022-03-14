@@ -443,7 +443,7 @@ SnapsLoopPlayer {
 
 		this.stopSynth;
 
-		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] } .scramble;
+		keys = library.samples.values.select { |sample| sample[\category] == category.asString } .collect { |sample| sample[\key] } .scramble;
 		keys.postln;
 		transpositions = ();
 		keys.do { |key|

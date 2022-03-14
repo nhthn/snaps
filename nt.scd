@@ -21,7 +21,9 @@ MIDIIn.connectAll;
 ~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
 )
 
-Server.default.options.memSize.postln;
+~library.samples.values.select{| x| x[\category]=="trichords"};
+
+
 
 (
 ~scaleNavigatorMidiChannel = 5;
@@ -74,6 +76,7 @@ Server.default.options.memSize.postln;
 	loopPlayer.channelOffset = i * 2;
 
 	~library.loadCategory(playerConfig["category"]);
+	loopPlayer.category=playerConfig["category"];
 
 	SnapsMIDI(loopPlayer, ~scaleNavigatorMidiChannel);
 
