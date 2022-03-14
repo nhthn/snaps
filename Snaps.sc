@@ -383,6 +383,7 @@ SnapsLoopPlayer {
 	var <>index = 0;
 
 	var synth;
+	var key;
 	var transposition;
 
 	*new { |library|
@@ -413,26 +414,41 @@ SnapsLoopPlayer {
 
 	stopSynth {
 		if (synth.notNil) {
-			synth.set(\gate, 0);
+			Server.default.makeBundle(Server.default.latency, {
+				synth.set(\gate, 0);
+			});
 		};
 	}
 
 	onScaleChange {
-		var keys, transpositions, key, buffer;
+		var keys, transpositions, buffer, currentPitchClasses, rampTransposition;
+
+		// If the current sample can be transposed to the scale, ramp by using synth.set instead of
+		// stopping and starting the synth.
+		if (key.notNil) {
+			currentPitchClasses = library.samples[key][\pitchClasses];
+			rampTransposition = this.findTransposition(transposition, currentPitchClasses, scale);
+			if(rampTransposition.notNil) {
+				Server.default.makeBundle(Server.default.latency, {
+					synth.set(\rate, rampTransposition.midiratio);
+				});
+				^this;
+			};
+		};
 
 		this.stopSynth;
 
 		keys = library.samples.keys.asList.sort;
-		transpositions = keys.collect { |key|
-			this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
+		transpositions = ();
+		keys.do { |key|
+			transpositions[key] = this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
 		};
-		transpositions.postln;
 		transposition = nil;
 		block { |break|
-			transpositions.do { |transpose, i|
-				if (transpose.notNil) {
-					transposition = transpose;
-					key = keys[i];
+			transpositions.keysValuesDo { |candidateKey, candidateTransposition|
+				if (candidateTransposition.notNil) {
+					transposition = candidateTransposition;
+					key = candidateKey;
 					break.value;
 				};
 			};
@@ -450,7 +466,7 @@ SnapsLoopPlayer {
 	}
 
 	findTransposition { |lastTransposition, originalPitchClasses, scale|
-		(lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6]).do { |transpose|
+		([0, -1, 1] ++ (lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6])).do { |transpose|
 			if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
 				^transpose;
 			};
