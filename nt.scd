@@ -91,8 +91,5 @@ Server.default.options.memSize.postln;
 			};
 		});
 	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
-	MIDIFunc.cc({ |val, num, chan, source|
-		player.index = val.linlin(0, 127, 0, 1);
-	}, playerConfig["indexCC"].asInteger, 0, ~srcID);
 };
 )

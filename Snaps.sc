@@ -423,6 +423,10 @@ SnapsLoopPlayer {
 	onScaleChange {
 		var keys, transpositions, buffer, currentPitchClasses, rampTransposition;
 
+		if (this.playing.not) {
+			^this;
+		};
+
 		// If the current sample can be transposed to the scale, ramp by using synth.set instead of
 		// stopping and starting the synth.
 		if (key.notNil) {
