@@ -218,7 +218,8 @@ SnapsLibrary {
 				pitchClasses: samplesToLoad[0][\pitchClasses],
 				buffer: Buffer.read(Server.default, samplesToLoad[0][\path], action: {
 					this.loadSample;
-				});
+				}),
+				key: samplesToLoad[0][\key],
 			);
 			samplesToLoad = samplesToLoad[1..];
 		};
@@ -442,7 +443,8 @@ SnapsLoopPlayer {
 
 		this.stopSynth;
 
-		keys = library.samples.keys.asList.sort;
+		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] } .scramble;
+		keys.postln;
 		transpositions = ();
 		keys.do { |key|
 			transpositions[key] = this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
