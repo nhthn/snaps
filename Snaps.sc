@@ -21,6 +21,9 @@ CancellableTimer {
 }
 
 Snaps {
+	classvar <minTransposition = -9;
+	classvar <maxTransposition = 5;
+
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
 			var snd;
@@ -348,8 +351,13 @@ SnapsParticle {
 	}
 
 	findTransposition {
+		var possibleTranspositions;
+		possibleTranspositions = transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = possibleTranspositions.select { |transposition|
+			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
+		};
 		block { |break|
-			(transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6]).do { |transpose|
+			possibleTranspositions.do { |transpose|
 				if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
 					transposition = transpose;
 					active = true;
@@ -471,7 +479,12 @@ SnapsLoopPlayer {
 	}
 
 	findTransposition { |lastTransposition, originalPitchClasses, scale|
-		([0, -1, 1] ++ (lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6])).do { |transpose|
+		var possibleTranspositions;
+		possibleTranspositions = lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = possibleTranspositions.select { |transposition|
+			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
+		};
+		possibleTranspositions.do { |transpose|
 			if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
 				^transpose;
 			};
