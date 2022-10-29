@@ -71,12 +71,13 @@ MIDIIn.connectAll;
 ~loopPlayers = ~config["loopPlayers"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["loopPlayers"][i];
-	var loopPlayer;
+	var loopPlayer, category;
 	loopPlayer = SnapsLoopPlayer(~library);
 	loopPlayer.channelOffset = i * 2;
+	category = playerConfig["category"].asSymbol;
 
-	~library.loadCategory(playerConfig["category"]);
-	loopPlayer.category=playerConfig["category"];
+	~library.loadCategory(category);
+	loopPlayer.category = category;
 
 	SnapsMIDI(loopPlayer, ~scaleNavigatorMidiChannel);
 
