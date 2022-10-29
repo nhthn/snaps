@@ -26,13 +26,48 @@ MIDIIn.connectAll;
 
 
 (
+var channelOffset;
 ~scaleNavigatorMidiChannel = 5;
+
+channelOffset = 0;
+
+~loopPlayers = ~config["loopPlayers"].size.collect { |i|
+	var timer;
+	var playerConfig = ~config["loopPlayers"][i];
+	var loopPlayer, category;
+	loopPlayer = SnapsLoopPlayer(~library);
+	loopPlayer.channelOffset = channelOffset;
+	channelOffset = channelOffset + 2;
+	category = playerConfig["category"].asSymbol;
+
+	~library.loadCategory(category);
+	loopPlayer.category = category;
+
+	SnapsMIDI(loopPlayer, ~scaleNavigatorMidiChannel);
+
+	MIDIFunc.noteOn({
+		if (timer.notNil) {
+			timer.cancel;
+		};
+		timer = CancellableTimer(0.05, {
+			if (loopPlayer.playing) {
+				loopPlayer.stop;
+				"stop".postln;
+			} {
+				loopPlayer.play;
+				"play".postln;
+			};
+		});
+	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+};
+
 ~players = ~config["players"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["players"][i];
 	var player;
 	player = SnapsPlayer(~library);
-	player.channelOffset = i * 2;
+	player.channelOffset = channelOffset;
+	channelOffset = channelOffset + 2;
 	player.weights = ();
 
 	playerConfig["categories"].do { |category|
@@ -66,34 +101,5 @@ MIDIIn.connectAll;
 		player.weights[playerConfig["categories"][0].asSymbol] = val.linlin(0, 127, 1, 0);
 		player.weights[playerConfig["categories"][1].asSymbol] = val.linlin(0, 127, 0, 1);
 	}, playerConfig["categoriesCC"].asInteger, 0, ~srcID);
-};
-
-~loopPlayers = ~config["loopPlayers"].size.collect { |i|
-	var timer;
-	var playerConfig = ~config["loopPlayers"][i];
-	var loopPlayer, category;
-	loopPlayer = SnapsLoopPlayer(~library);
-	loopPlayer.channelOffset = i * 2;
-	category = playerConfig["category"].asSymbol;
-
-	~library.loadCategory(category);
-	loopPlayer.category = category;
-
-	SnapsMIDI(loopPlayer, ~scaleNavigatorMidiChannel);
-
-	MIDIFunc.noteOn({
-		if (timer.notNil) {
-			timer.cancel;
-		};
-		timer = CancellableTimer(0.05, {
-			if (loopPlayer.playing) {
-				loopPlayer.stop;
-				"stop".postln;
-			} {
-				loopPlayer.play;
-				"play".postln;
-			};
-		});
-	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
 };
 )
