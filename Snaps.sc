@@ -178,9 +178,11 @@ SnapsLibrary {
 	}
 
 	loadCategory { |category|
+		var categoryString;
+		categoryString = category.asString;
 		this.loadNTStyle(
-			category,
-			json["root"].standardizePath +/+ json["paths"][category.asString]
+			categoryString,
+			json["root"].standardizePath +/+ json["paths"][categoryString]
 		);
 	}
 
@@ -444,7 +446,7 @@ SnapsLoopPlayer {
 		this.stopSynth;
 
 		keys = library.samples.values.select { |sample| sample[\category] == category.asString } .collect { |sample| sample[\key] } .scramble;
-		keys.postln;
+		"All keys: %".format(keys).postln;
 		transpositions = ();
 		keys.do { |key|
 			transpositions[key] = this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
