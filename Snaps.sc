@@ -413,6 +413,7 @@ SnapsLoopPlayer {
 
 	stop {
 		playing = false;
+		key = nil;
 		this.stopSynth;
 	}
 
@@ -436,20 +437,28 @@ SnapsLoopPlayer {
 			^this;
 		};
 
-		// If the current sample can be transposed to the scale, ramp by using synth.set instead of
-		// stopping and starting the synth.
 		if (key.notNil) {
 			currentPitchClasses = library.samples[key][\pitchClasses];
 			rampTransposition = this.findTransposition(transposition, currentPitchClasses, scale);
 			if(rampTransposition.notNil) {
-				Server.default.makeBundle(Server.default.latency, {
-					synth.set(\rate, rampTransposition.midiratio);
-				});
+				if(rampTransposition == transposition) {
+					"No transposition change needed for sample '%'".format(key).postln;
+				} {
+					// If the current sample can be transposed to the scale, ramp by using synth.set instead of
+					// stopping and starting the synth.
+					transposition = rampTransposition;
+					"Transposing sample '%' to %".format(key, transposition).postln;
+					Server.default.makeBundle(Server.default.latency, {
+						synth.set(\rate, transposition.midiratio);
+					});
+				};
 				^this;
+			} {
+				// If the current sample cannot be transposed to the scale, end the
+				// synth and try to look for another sample.
+				this.stopSynth;
 			};
 		};
-
-		this.stopSynth;
 
 		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] } .scramble;
 		transpositions = ();
