@@ -1,6 +1,6 @@
 (
 ~config = "config.json".resolveRelative.parseYAMLFile;
-~numPlayers = ~config["players"].size + ~config["loopPlayers"].size;
+~numPlayers = ~config["players"].size + ~config["alphanumericPlayers"].size + ~config["loopPlayers"].size;
 Server.default.options.memSize =  8192 * 16; // memSize is 8192 by default
 Server.default.options.device = "Loopback Audio";
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
