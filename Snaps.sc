@@ -283,7 +283,7 @@ SnapsLibrary {
 	}
 
 	chooseSampleAlphanumeric { |category, lastKey, scale|
-		var sortedKeys, index, transposition, key;
+		var sortedKeys, sortedKeys2, index, transposition, key;
 		sortedKeys = samples.keys.select { |key|
 			samples[key][\category] == category
 		};
@@ -293,10 +293,14 @@ SnapsLibrary {
 		};
 		sortedKeys = sortedKeys.sort;
 		index = sortedKeys.indexOf(lastKey);
-		index = (index + 1) % sortedKeys.size;
-		key = sortedKeys[index];
-		transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
-		^(key: key, transposition: transposition);
+		sortedKeys2 = sortedKeys[index + 1..] ++ sortedKeys[..index];
+		sortedKeys2.do { |key|
+			transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
+			if(transposition.notNil) {
+				^(key: key, transposition: transposition);
+			};
+		};
+		^(key: nil, transposition: nil);
 	}
 }
 
