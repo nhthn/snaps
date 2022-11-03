@@ -61,6 +61,42 @@ channelOffset = 0;
 	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
 };
 
+~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|
+	var timer;
+	var playerConfig = ~config["alphanumericPlayers"][i];
+	var player, category;
+	player = SnapsAlphanumericPlayer(~library);
+	player.channelOffset = channelOffset;
+	channelOffset = channelOffset + 2;
+	category = playerConfig["category"].asSymbol;
+
+	~library.loadCategory(category);
+	player.category = category;
+
+	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
+
+	MIDIFunc.noteOn({
+		if (timer.notNil) {
+			timer.cancel;
+		};
+		timer = CancellableTimer(0.05, {
+			if (player.playing) {
+				player.stop;
+				"stop".postln;
+			} {
+				player.play;
+				"play".postln;
+			};
+		});
+	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+	MIDIFunc.cc({ |val, num, chan, source|
+		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
+	}, playerConfig["particlesPerSecondCC"].asInteger, 0, ~srcID);
+	MIDIFunc.cc({ |val, num, chan, source|
+		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
+	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
+};
+
 ~players = ~config["players"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["players"][i];
