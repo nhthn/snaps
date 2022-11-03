@@ -3,7 +3,7 @@
     "loopPlayers": [
         {
             "startStopMidiNote": 1,
-            "indexCC": 0,
+            "indexCC": 16,
             "category": "trichords"
         }
     ],
@@ -61,5 +61,5 @@
             "categories": ["fifths", "nathan_baritone"]
         }
     ]
-    
+
 }
