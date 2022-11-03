@@ -60,6 +60,20 @@ Snaps {
 			ReplaceOut.ar(\out.kr(0), snd);
 		}).add;
 	}
+
+	*findTransposition { |oldTransposition, originalPitchClasses, scale|
+		var possibleTranspositions;
+		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = possibleTranspositions.select { |transposition|
+			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
+		};
+		possibleTranspositions.do { |transpose|
+			if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
+				^transpose;
+			};
+		};
+		^nil;
+	}
 }
 
 SnapsPlayer {
@@ -101,6 +115,7 @@ SnapsPlayer {
 		playing = true;
 		Routine {
 			{ playing }.while {
+				var temp;
 				var key, sample, pitchClasses;
 				var particle;
 				key = library.chooseSample(weights);
@@ -266,6 +281,23 @@ SnapsLibrary {
 			samples[key][\category] == category;
 		} .choose;
 	}
+
+	chooseSampleAlphanumeric { |category, lastKey, scale|
+		var sortedKeys, index, transposition, key;
+		sortedKeys = samples.keys.select { |key|
+			samples[key][\category] == category
+		};
+		sortedKeys = samples.keys.as(Array);
+		if(samples.keys.includes(lastKey).not) {
+			sortedKeys = sortedKeys.add(lastKey);
+		};
+		sortedKeys = sortedKeys.sort;
+		index = sortedKeys.indexOf(lastKey);
+		index = (index + 1) % sortedKeys.size;
+		key = sortedKeys[index];
+		transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
+		^(key: key, transposition: transposition);
+	}
 }
 
 SnapsParticles {
@@ -281,9 +313,14 @@ SnapsParticles {
 		particles = [];
 	}
 
+	// You must call .clean before calling isFull for accurate results.
+	isFull {
+		^particles.size >= maxParticles;
+	}
+
 	add { |particle|
 		this.clean;
-		if (particles.size >= maxParticles) {
+		if (this.isFull) {
 			"at maximum particles".postln;
 			^nil;
 		};
@@ -321,17 +358,22 @@ SnapsParticle {
 	var <synth;
 	var <channelOffset;
 
-	*new { |key, buffer, originalPitchClasses, scale, channelOffset|
-		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset);
+	*new { |key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition = nil|
+		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition);
 	}
 
-	init { |argKey, argBuffer, argOriginalPitchClasses, argScale, argChannelOffset|
+	init { |argKey, argBuffer, argOriginalPitchClasses, argScale, argChannelOffset, initialTransposition|
 		key = argKey;
 		buffer = argBuffer;
 		originalPitchClasses = argOriginalPitchClasses;
 		scale = argScale;
 		transposition = 0;
-		this.findTransposition;
+		if(initialTransposition.notNil) {
+			transposition = initialTransposition;
+			active = true;
+		} {
+			this.findTransposition;
+		};
 		channelOffset = argChannelOffset;
 	}
 
@@ -499,5 +541,75 @@ SnapsLoopPlayer {
 			};
 		};
 		^nil;
+	}
+}
+
+SnapsAlphanumericPlayer {
+	var <scale;
+	var <particles;
+	var <maxParticles = 8;
+	var <>particlesPerSecond = 1.0;
+	var <>category;
+	var library;
+	var <>channelOffset = 0;
+	var <playing = false;
+	var lastKey = \;
+
+
+	*new { |library|
+		^super.new.init(library);
+	}
+
+	init { |argLibrary|
+		library = argLibrary;
+		scale = [];
+		particles = SnapsParticles(maxParticles: maxParticles);
+	}
+
+	scale_ { |argScale|
+		scale = argScale;
+		particles.setScale(scale);
+	}
+
+	maxParticles_ { |argMaxParticles|
+		maxParticles = argMaxParticles;
+		particles.maxParticles = maxParticles;
+	}
+
+	stop {
+		playing = false;
+	}
+
+	play {
+		playing = true;
+		Routine {
+			{ playing }.while {
+				var temp;
+				var key, transposition, sample, pitchClasses;
+				var particle;
+				particles.clean;
+				if (particles.isFull.not) {
+					temp = library.chooseSampleAlphanumeric(
+						category: category,
+						lastKey: lastKey,
+						scale: scale
+					);
+					key = temp[\key];
+					transposition = temp[\transposition];
+					if (key.notNil) {
+						sample = library.samples[key];
+						key.post;
+						" ".post;
+						particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale, channelOffset, transposition);
+						if (particle.active) {
+							particle.transposition.postln;
+						};
+						particles.add(particle);
+						lastKey = key;
+					};
+				};
+				(1 / particlesPerSecond).max(0.1).wait;
+			};
+		} .play;
 	}
 }

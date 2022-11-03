@@ -4,8 +4,16 @@ Snaps.defineSynthDefs;
 
 ~library = SnapsLibrary();
 ~library.loadJSON("library.json".resolveRelative);
-~library.loadCategory(\trichords);
+~library.loadCategory(\harmonics);
 )
+
+
+(
+MIDIClient.init;
+MIDIIn.connect(0, MIDIIn.findPort("change", "this"));
+)
+
+SnapsMIDI(~player, 0);
 
 (
 var player;
@@ -19,15 +27,6 @@ player.play;
 )
 
 (
-MIDIClient.init;
-MIDIIn.connect(0, MIDIIn.findPort("change", "this"));
-)
-
-SnapsMIDI(~player, 0);
-
-
-
-(
 var player;
 ~player = player = SnapsLoopPlayer(~library);
 player.channelOffset = 0;
@@ -36,4 +35,13 @@ player.category = \trichords;
 player.play;
 )
 
-~player.stop;
+(
+var player;
+~player = player = SnapsAlphanumericPlayer(~library);
+player.channelOffset = 0;
+player.scale = [0, 2, 4, 5, 7, 9, 11];
+player.category = \harmonics;
+player.particlesPerSecond = 3;
+player.maxParticles = 10;
+player.play;
+)
