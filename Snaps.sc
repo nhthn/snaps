@@ -287,7 +287,7 @@ SnapsLibrary {
 		sortedKeys = samples.keys.select { |key|
 			samples[key][\category] == category
 		};
-		sortedKeys = samples.keys.as(Array);
+		sortedKeys = sortedKeys.as(Array);
 		if(samples.keys.includes(lastKey).not) {
 			sortedKeys = sortedKeys.add(lastKey);
 		};
