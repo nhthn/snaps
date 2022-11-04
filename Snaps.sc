@@ -135,11 +135,8 @@ Snaps {
 
 	*removeExtension { |fileName|
 		var parts;
-		// hack, sorry
-		parts = fileName.split($.);
-		parts = parts[..parts.size - 2];
-		parts = parts.join(".");
-		^parts;
+		parts = fileName.asString.splitext;
+		^parts[0];
 	}
 }
 
