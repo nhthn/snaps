@@ -8,16 +8,16 @@
         }
     ],
 
-
-    "players": [
-
+    "alphanumericPlayers": [
         {
             "startStopMidiNote": 4,
             "particlesPerSecondCC": 20,
             "maxParticlesCC": 21,
-            "categoriesCC": 22,
-            "categories": ["droplets", "brodero"]
+            "category": "brodero",
         },
+    ],
+
+    "players": [
         {
             "startStopMidiNote": 7,
             "particlesPerSecondCC": 24,

@@ -60,6 +60,87 @@ Snaps {
 			ReplaceOut.ar(\out.kr(0), snd);
 		}).add;
 	}
+
+	*findTransposition { |oldTransposition, originalPitchClasses, scale|
+		var possibleTranspositions;
+		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = possibleTranspositions.select { |transposition|
+			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
+		};
+		possibleTranspositions.do { |transpose|
+			if(((originalPitchClasses + transpose) % 12).isSubsetOf(scale)) {
+				^transpose;
+			};
+		};
+		^nil;
+	}
+
+	*alphanumSplit { |string|
+		var indices, indices2, chunks;
+		indices = string.findAllRegexp("(\\d+|\\D+)").asSet.asArray.sort;
+		indices2 = indices[1..] ++ [string.size];
+		^indices.collect { |index, i|
+			var chunk;
+			chunk = string[index..indices2[i] - 1];
+			if("0123456789".includes(chunk[0])) {
+				chunk.asInteger;
+			} {
+				chunk;
+			};
+		};
+	}
+
+	*alphanumCompare { |string1, string2|
+		var array1, array2;
+		array1 = Snaps.alphanumSplit(string1);
+		array2 = Snaps.alphanumSplit(string2);
+		array2.do { |chunk2, i|
+			var chunk1;
+			chunk1 = array1[i];
+			if(chunk1.isNil) {
+				// array2 starts with array1
+				^true;
+			};
+			if(chunk1.isKindOf(Integer)) {
+				if(chunk2.isKindOf(Integer)) {
+					// Both integers, exit if they are different
+					if(chunk1 < chunk2) {
+						^true;
+					};
+					if(chunk1 > chunk2) {
+						^false;
+					};
+				} {
+					// Chunk1 integer, chunk2 string, exit
+					^true;
+				};
+			} {
+				if(chunk2.isKindOf(Integer)) {
+					// Chunk1 string, chunk2 integer, exit
+					^false;
+				} {
+					// Both strings, exit if they are different
+					if(chunk1 < chunk2) {
+						^true;
+					};
+					if(chunk1 > chunk2) {
+						^false;
+					};
+				};
+			};
+		};
+		// array1 starts with array2
+		^false;
+	}
+
+	*removeExtension { |fileName|
+		var parts;
+		// hack, sorry
+		parts = fileName.split($.);
+		parts = parts[..parts.size - 2];
+		parts = parts.join(".");
+		^parts;
+	}
 }
 
 SnapsPlayer {
@@ -101,6 +182,7 @@ SnapsPlayer {
 		playing = true;
 		Routine {
 			{ playing }.while {
+				var temp;
 				var key, sample, pitchClasses;
 				var particle;
 				key = library.chooseSample(weights);
@@ -266,6 +348,32 @@ SnapsLibrary {
 			samples[key][\category] == category;
 		} .choose;
 	}
+
+	chooseSampleAlphanumeric { |category, lastKey, scale|
+		var sortedKeys, sortedKeys2, index, transposition, key;
+		sortedKeys = samples.keys.select { |key|
+			samples[key][\category] == category
+		};
+		sortedKeys = sortedKeys.as(Array);
+		if(samples.keys.includes(lastKey).not) {
+			sortedKeys = sortedKeys.add(lastKey);
+		};
+		sortedKeys = sortedKeys.sort({ |string1, string2|
+			var stem1, stem2;
+			stem1 = Snaps.removeExtension(string1);
+			stem2 = Snaps.removeExtension(string2);
+			Snaps.alphanumCompare(stem1, stem2);
+		});
+		index = sortedKeys.indexOf(lastKey);
+		sortedKeys2 = sortedKeys[index + 1..] ++ sortedKeys[..index];
+		sortedKeys2.do { |key|
+			transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
+			if(transposition.notNil) {
+				^(key: key, transposition: transposition);
+			};
+		};
+		^(key: nil, transposition: nil);
+	}
 }
 
 SnapsParticles {
@@ -281,9 +389,14 @@ SnapsParticles {
 		particles = [];
 	}
 
+	// You must call .clean before calling isFull for accurate results.
+	isFull {
+		^particles.size >= maxParticles;
+	}
+
 	add { |particle|
 		this.clean;
-		if (particles.size >= maxParticles) {
+		if (this.isFull) {
 			"at maximum particles".postln;
 			^nil;
 		};
@@ -321,17 +434,22 @@ SnapsParticle {
 	var <synth;
 	var <channelOffset;
 
-	*new { |key, buffer, originalPitchClasses, scale, channelOffset|
-		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset);
+	*new { |key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition = nil|
+		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition);
 	}
 
-	init { |argKey, argBuffer, argOriginalPitchClasses, argScale, argChannelOffset|
+	init { |argKey, argBuffer, argOriginalPitchClasses, argScale, argChannelOffset, initialTransposition|
 		key = argKey;
 		buffer = argBuffer;
 		originalPitchClasses = argOriginalPitchClasses;
 		scale = argScale;
 		transposition = 0;
-		this.findTransposition;
+		if(initialTransposition.notNil) {
+			transposition = initialTransposition;
+			active = true;
+		} {
+			this.findTransposition;
+		};
 		channelOffset = argChannelOffset;
 	}
 
@@ -499,5 +617,75 @@ SnapsLoopPlayer {
 			};
 		};
 		^nil;
+	}
+}
+
+SnapsAlphanumericPlayer {
+	var <scale;
+	var <particles;
+	var <maxParticles = 8;
+	var <>particlesPerSecond = 1.0;
+	var <>category;
+	var library;
+	var <>channelOffset = 0;
+	var <playing = false;
+	var lastKey = \;
+
+
+	*new { |library|
+		^super.new.init(library);
+	}
+
+	init { |argLibrary|
+		library = argLibrary;
+		scale = [];
+		particles = SnapsParticles(maxParticles: maxParticles);
+	}
+
+	scale_ { |argScale|
+		scale = argScale;
+		particles.setScale(scale);
+	}
+
+	maxParticles_ { |argMaxParticles|
+		maxParticles = argMaxParticles;
+		particles.maxParticles = maxParticles;
+	}
+
+	stop {
+		playing = false;
+	}
+
+	play {
+		playing = true;
+		Routine {
+			{ playing }.while {
+				var temp;
+				var key, transposition, sample, pitchClasses;
+				var particle;
+				particles.clean;
+				if (particles.isFull.not) {
+					temp = library.chooseSampleAlphanumeric(
+						category: category,
+						lastKey: lastKey,
+						scale: scale
+					);
+					key = temp[\key];
+					transposition = temp[\transposition];
+					if (key.notNil) {
+						sample = library.samples[key];
+						key.post;
+						" ".post;
+						particle = SnapsParticle(key, sample[\buffer], sample[\pitchClasses], scale, channelOffset, transposition);
+						if (particle.active) {
+							particle.transposition.postln;
+						};
+						particles.add(particle);
+						lastKey = key;
+					};
+				};
+				(1 / particlesPerSecond).max(0.1).wait;
+			};
+		} .play;
 	}
 }
