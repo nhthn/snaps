@@ -74,6 +74,73 @@ Snaps {
 		};
 		^nil;
 	}
+
+	*alphanumSplit { |string|
+		var indices, indices2, chunks;
+		indices = string.findAllRegexp("(\\d+|\\D+)").asSet.asArray.sort;
+		indices2 = indices[1..] ++ [string.size];
+		^indices.collect { |index, i|
+			var chunk;
+			chunk = string[index..indices2[i] - 1];
+			if("0123456789".includes(chunk[0])) {
+				chunk.asInteger;
+			} {
+				chunk;
+			};
+		};
+	}
+
+	*alphanumCompare { |string1, string2|
+		var array1, array2;
+		array1 = Snaps.alphanumSplit(string1);
+		array2 = Snaps.alphanumSplit(string2);
+		array2.do { |chunk2, i|
+			var chunk1;
+			chunk1 = array1[i];
+			if(chunk1.isNil) {
+				// array2 starts with array1
+				^true;
+			};
+			if(chunk1.isKindOf(Integer)) {
+				if(chunk2.isKindOf(Integer)) {
+					// Both integers, exit if they are different
+					if(chunk1 < chunk2) {
+						^true;
+					};
+					if(chunk1 > chunk2) {
+						^false;
+					};
+				} {
+					// Chunk1 integer, chunk2 string, exit
+					^true;
+				};
+			} {
+				if(chunk2.isKindOf(Integer)) {
+					// Chunk1 string, chunk2 integer, exit
+					^false;
+				} {
+					// Both strings, exit if they are different
+					if(chunk1 < chunk2) {
+						^true;
+					};
+					if(chunk1 > chunk2) {
+						^false;
+					};
+				};
+			};
+		};
+		// array1 starts with array2
+		^false;
+	}
+
+	*removeExtension { |fileName|
+		var parts;
+		// hack, sorry
+		parts = fileName.split($.);
+		parts = parts[..parts.size - 2];
+		parts = parts.join(".");
+		^parts;
+	}
 }
 
 SnapsPlayer {
@@ -291,7 +358,12 @@ SnapsLibrary {
 		if(samples.keys.includes(lastKey).not) {
 			sortedKeys = sortedKeys.add(lastKey);
 		};
-		sortedKeys = sortedKeys.sort;
+		sortedKeys = sortedKeys.sort({ |string1, string2|
+			var stem1, stem2;
+			stem1 = Snaps.removeExtension(string1);
+			stem2 = Snaps.removeExtension(string2);
+			Snaps.alphanumCompare(stem1, stem2);
+		});
 		index = sortedKeys.indexOf(lastKey);
 		sortedKeys2 = sortedKeys[index + 1..] ++ sortedKeys[..index];
 		sortedKeys2.do { |key|
