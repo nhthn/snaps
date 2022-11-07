@@ -575,7 +575,7 @@ SnapsLoopPlayer {
 			};
 		};
 
-		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] } .scramble;
+		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] };
 		transpositions = Dictionary();
 		keys.do { |key|
 			var sampleTransposition;
