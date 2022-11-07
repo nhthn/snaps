@@ -21,8 +21,10 @@ MIDIIn.connectAll;
 ~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
 )
 
-~library.samples.values.select{| x| x[\category]=="trichords"};
-
+// Run this to print all MIDI messages to the post window.
+MIDIFunc.trace(true);
+// Run this to stop.
+MIDIFunc.trace(false);
 
 
 (
