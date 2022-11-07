@@ -592,6 +592,7 @@ SnapsLoopPlayer {
 		};
 		if (transposition.isNil) {
 			"No samples found".postln;
+			key = nil;
 			^this;
 		};
 		buffer = library.samples[key][\buffer];
@@ -604,7 +605,7 @@ SnapsLoopPlayer {
 
 	findTransposition { |lastTransposition, originalPitchClasses, scale|
 		var possibleTranspositions;
-		possibleTranspositions = lastTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = (lastTransposition ? 0) + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
 		possibleTranspositions = possibleTranspositions.select { |transposition|
 			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
 		};
