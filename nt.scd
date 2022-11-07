@@ -61,6 +61,10 @@ channelOffset = 0;
 			};
 		});
 	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+
+	MIDIFunc.noteOn({
+		loopPlayer.reRandomize;
+	}, playerConfig["reRandomizeMidiNote"].asInteger, 0, ~srcID);
 };
 
 ~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|

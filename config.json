@@ -3,6 +3,7 @@
     "loopPlayers": [
         {
             "startStopMidiNote": 1,
+			"reRandomizeMidiNote": 3,
             "indexCC": 16,
             "category": "trichords"
         }
