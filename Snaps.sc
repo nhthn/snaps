@@ -576,25 +576,26 @@ SnapsLoopPlayer {
 		};
 
 		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] } .scramble;
-		transpositions = ();
+		transpositions = Dictionary();
 		keys.do { |key|
-			transpositions[key] = this.findTransposition(transposition, library.samples[key][\pitchClasses], scale);
-		};
-		transposition = nil;
-		block { |break|
-			transpositions.keysValuesDo { |candidateKey, candidateTransposition|
-				if (candidateTransposition.notNil) {
-					transposition = candidateTransposition;
-					key = candidateKey;
-					break.value;
-				};
+			var sampleTransposition;
+			sampleTransposition = this.findTransposition(
+				transposition,
+				library.samples[key][\pitchClasses],
+				scale
+			);
+			if(sampleTransposition.notNil) {
+				transpositions[key] = sampleTransposition;
 			};
 		};
-		if (transposition.isNil) {
+		if (transpositions.isEmpty) {
 			"No samples found".postln;
 			key = nil;
 			^this;
 		};
+		key = transpositions.keys.choose;
+		transposition = transpositions[key];
+
 		buffer = library.samples[key][\buffer];
 
 		"Looping sample '%' with transposition %".format(key, transposition).postln;
