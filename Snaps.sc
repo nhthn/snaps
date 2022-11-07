@@ -545,6 +545,42 @@ SnapsLoopPlayer {
 		};
 	}
 
+	reRandomize {
+		var keys, transpositions, buffer;
+		if(key.isNil) {
+			"SnapsLoopPlayer is not playing, cannot rerandomize".postln;
+			^this;
+		};
+		this.stopSynth;
+		keys = library.samples.values.select { |sample| sample[\category] == category } .collect { |sample| sample[\key] };
+		keys = keys.select { |newKey| newKey != key };
+		transpositions = Dictionary();
+		keys.do { |key|
+			var sampleTransposition;
+			sampleTransposition = this.findTransposition(
+				0,
+				library.samples[key][\pitchClasses],
+				scale
+			);
+			if(sampleTransposition.notNil) {
+				transpositions[key] = sampleTransposition;
+			};
+		};
+		if(transpositions.isEmpty) {
+			"Can't re-randomize, no other samples available".postln;
+			^this;
+		};
+		key = transpositions.keys.choose;
+		transposition = transpositions[key];
+
+		buffer = library.samples[key][\buffer];
+
+		"Looping sample '%' with transposition %".format(key, transposition).postln;
+		Server.default.makeBundle(Server.default.latency, {
+			synth = Synth(\loopStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+		});
+	}
+
 	onScaleChange {
 		var keys, transpositions, buffer, currentPitchClasses, rampTransposition;
 
@@ -580,7 +616,7 @@ SnapsLoopPlayer {
 		keys.do { |key|
 			var sampleTransposition;
 			sampleTransposition = this.findTransposition(
-				transposition,
+				0,
 				library.samples[key][\pitchClasses],
 				scale
 			);
