@@ -72,6 +72,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	MIDIFunc.noteOn({
 		loopPlayer.reRandomize;
 	}, playerConfig["reRandomizeMidiNote"].asInteger, 0, ~srcID);
+	player;
 };
 
 ~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|
@@ -109,6 +110,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
 	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
+	player;
 };
 
 ~oneShotPlayers = ~config["players"].size.collect { |i|
@@ -152,6 +154,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 		player.weights[playerConfig["categories"][0].asSymbol] = val.linlin(0, 127, 1, 0);
 		player.weights[playerConfig["categories"][1].asSymbol] = val.linlin(0, 127, 0, 1);
 	}, playerConfig["categoriesCC"].asInteger, 0, ~srcID);
+	player;
 };
 
 setTempo = { |tempo|
