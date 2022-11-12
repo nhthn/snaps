@@ -1,4 +1,10 @@
 {
+	"bpmCC": 62,
+	"rhythms": [
+		[4],
+		[4, 8, 8],
+		[8, 8]
+	],
 
     "loopPlayers": [
         {
@@ -12,38 +18,38 @@
     "alphanumericPlayers": [
         {
             "startStopMidiNote": 4,
-            "particlesPerSecondCC": 20,
+            "rhythmCC": 20,
             "maxParticlesCC": 21,
             "category": "echorda",
         },
 		{
             "startStopMidiNote": 7,
-            "particlesPerSecondCC": 24,
+            "rhythmCC": 24,
             "maxParticlesCC": 25,
             "category": "sia_souls"
         },
 		{
             "startStopMidiNote": 10,
-            "particlesPerSecondCC": 28,
+            "rhythmCC": 28,
             "maxParticlesCC": 29,
             "category": "tape_lyre"
         },
 		{
             "startStopMidiNote": 13,
-            "particlesPerSecondCC": 46,
+            "rhythmCC": 46,
             "maxParticlesCC": 47,
             "category": "toy_bell"
         },
 		{
             "startStopMidiNote": 16,
-            "particlesPerSecondCC": 50,
+            "rhythmCC": 50,
             "maxParticlesCC": 51,
             "categoriesCC": 52,
             "category": "naverlur_short"
         },
 		{
             "startStopMidiNote": 19,
-            "particlesPerSecondCC": 54,
+            "rhythmCC": 54,
             "maxParticlesCC": 55,
             "category": "saw_u"
         },
@@ -58,7 +64,7 @@
 
         {
             "startStopMidiNote": 22,
-            "particlesPerSecondCC": 58,
+            "rhythmCC": 58,
             "maxParticlesCC": 59,
             "categoriesCC": 60,
             "categories": ["bassflute"]

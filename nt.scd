@@ -28,10 +28,17 @@ MIDIFunc.trace(false);
 
 
 (
-var channelOffset;
+var channelOffset, setTempo, rhythms;
+
 ~scaleNavigatorMidiChannel = 5;
 
 channelOffset = 0;
+
+rhythms = ~config["rhythms"].collect { |rhythm|
+	rhythm.collect { |duration|
+		duration.asInteger;
+	};
+};
 
 ~loopPlayers = ~config["loopPlayers"].size.collect { |i|
 	var timer;
@@ -72,6 +79,7 @@ channelOffset = 0;
 	var playerConfig = ~config["alphanumericPlayers"][i];
 	var player, category;
 	player = SnapsAlphanumericPlayer(~library);
+	player.rhythms = rhythms;
 	player.channelOffset = channelOffset;
 	channelOffset = channelOffset + 2;
 	category = playerConfig["category"].asSymbol;
@@ -96,18 +104,19 @@ channelOffset = 0;
 		});
 	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
-		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
-	}, playerConfig["particlesPerSecondCC"].asInteger, 0, ~srcID);
+		player.rhythmKnobPosition = val.linlin(0, 127, 0, 1);
+	}, playerConfig["rhythmCC"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
 	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
 };
 
-~players = ~config["players"].size.collect { |i|
+~oneShotPlayers = ~config["players"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["players"][i];
 	var player;
 	player = SnapsPlayer(~library);
+	player.rhythms = rhythms;
 	player.channelOffset = channelOffset;
 	channelOffset = channelOffset + 2;
 	player.weights = ();
@@ -133,8 +142,8 @@ channelOffset = 0;
 		});
 	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
-		player.particlesPerSecond = val.linlin(0, 127, 0.5, 8);
-	}, playerConfig["particlesPerSecondCC"].asInteger, 0, ~srcID);
+		player.rhythmKnobPosition = val.linlin(0, 127, 0, 1);
+	}, playerConfig["rhythmCC"].asInteger, 0, ~srcID);
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
 	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
@@ -144,4 +153,17 @@ channelOffset = 0;
 		player.weights[playerConfig["categories"][1].asSymbol] = val.linlin(0, 127, 0, 1);
 	}, playerConfig["categoriesCC"].asInteger, 0, ~srcID);
 };
+
+setTempo = { |tempo|
+	(~oneShotPlayers ++ ~alphanumericPlayers).do { |player|
+		player.tempo = tempo;
+	};
+};
+
+MIDIFunc.cc({ |val, num, chan, source|
+	var bpm;
+	bpm = val.linlin(0, 127, 20, 180);
+	"Set BPM to %".format(bpm).postln;
+	setTempo.(bpm / 60);
+}, ~config["bpmCC"].asInteger, 0, ~srcID);
 )

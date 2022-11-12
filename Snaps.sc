@@ -138,13 +138,41 @@ Snaps {
 		parts = fileName.asString.splitext;
 		^parts[0];
 	}
+
+	*getRhythm { |rhythms, rhythmKnobPosition|
+		var binaryRhythms, index;
+		binaryRhythms = rhythms.collect { |rhythm|
+			var binaryRhythm;
+			binaryRhythm = [];
+			rhythm.do { |noteDuration|
+				var logNoteDuration, length, array;
+				logNoteDuration = noteDuration.log2;
+				if(logNoteDuration > 3) {
+					Error("Invalid note duration %".format(noteDuration)).throw;
+				};
+				length = (2 ** (8.log2 - noteDuration.log2)).round.asInteger;
+				array = 0 ! length;
+				array[0] = 1;
+				binaryRhythm = binaryRhythm ++ array;
+			};
+			binaryRhythm;
+		};
+		index = (rhythmKnobPosition * rhythms.size).asInteger;
+		// Handle the case where rhythmKnobPosition == 1.0
+		if(index == rhythms.size) {
+			index = rhythms.size - 1;
+		};
+		^binaryRhythms[index];
+	}
 }
 
 SnapsPlayer {
+	var <>tempo = 1;
+	var <>rhythms = #[[4]];
 	var <scale;
 	var <particles;
 	var <maxParticles = 8;
-	var <>particlesPerSecond = 1.0;
+	var <>rhythmKnobPosition = 0.0;
 	var <>weights = nil;
 	var library;
 	var <>channelOffset = 0;
@@ -178,12 +206,17 @@ SnapsPlayer {
 	play {
 		playing = true;
 		Routine {
+			var rhythmPhase;
+			rhythmPhase = 0;
 			{ playing }.while {
+				var tatum, rhythm;
 				var temp;
 				var key, sample, pitchClasses;
 				var particle;
+				tatum = ((1 / tempo) / 2).max(0.05);
+				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				key = library.chooseSample(weights);
-				if (key.notNil) {
+				if (key.notNil and: (rhythm[rhythmPhase] == 1)) {
 					sample = library.samples[key];
 					key.post;
 					" ".post;
@@ -193,7 +226,8 @@ SnapsPlayer {
 					};
 					particles.add(particle);
 				};
-				(1 / particlesPerSecond).max(0.1).wait;
+				tatum.wait;
+				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play;
 	}
@@ -656,10 +690,12 @@ SnapsLoopPlayer {
 }
 
 SnapsAlphanumericPlayer {
+	var <>rhythms = #[[4]];
+	var <>tempo = 1;
 	var <scale;
 	var <particles;
 	var <maxParticles = 8;
-	var <>particlesPerSecond = 1.0;
+	var <>rhythmKnobPosition = 0.0;
 	var <>category;
 	var library;
 	var <>channelOffset = 0;
@@ -694,10 +730,15 @@ SnapsAlphanumericPlayer {
 	play {
 		playing = true;
 		Routine {
+			var rhythmPhase;
+			rhythmPhase = 0;
 			{ playing }.while {
+				var tatum, rhythm;
 				var temp;
 				var key, transposition, sample, pitchClasses;
 				var particle;
+				tatum = ((1 / tempo) / 2).max(0.05);
+				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				particles.clean;
 				if (particles.isFull.not) {
 					temp = library.chooseSampleAlphanumeric(
@@ -707,7 +748,7 @@ SnapsAlphanumericPlayer {
 					);
 					key = temp[\key];
 					transposition = temp[\transposition];
-					if (key.notNil) {
+					if (key.notNil and: (rhythm[rhythmPhase] == 1)) {
 						sample = library.samples[key];
 						key.post;
 						" ".post;
@@ -719,7 +760,8 @@ SnapsAlphanumericPlayer {
 						lastKey = key;
 					};
 				};
-				(1 / particlesPerSecond).max(0.1).wait;
+				tatum.wait;
+				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play;
 	}

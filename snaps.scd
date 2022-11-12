@@ -31,17 +31,18 @@ var player;
 ~player = player = SnapsLoopPlayer(~library);
 player.channelOffset = 0;
 player.scale = [0, 2, 4, 5, 7, 9, 11];
-player.category = \trichords;
+player.category = \latinchordloops;
 player.play;
 )
 
 (
 var player;
 ~player = player = SnapsAlphanumericPlayer(~library);
+player.tempo = 60 / 60;
 player.channelOffset = 0;
 player.scale = [0, 2, 4, 5, 7, 9, 11];
 player.category = \harmonics;
-player.particlesPerSecond = 8;
+player.rhythmKnobPosition = 0.0;
 player.maxParticles = 100;
 player.play;
 )
