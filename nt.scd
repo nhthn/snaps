@@ -72,7 +72,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	MIDIFunc.noteOn({
 		loopPlayer.reRandomize;
 	}, playerConfig["reRandomizeMidiNote"].asInteger, 0, ~srcID);
-	player;
+	loopPlayer;
 };
 
 ~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|
