@@ -168,7 +168,6 @@ Snaps {
 }
 
 SnapsPlayer {
-	var <>tempo = 1;
 	var <>rhythms = #[[4]];
 	var <scale;
 	var <particles;
@@ -204,7 +203,7 @@ SnapsPlayer {
 		playing = false;
 	}
 
-	play {
+	play { |clock|
 		playing = true;
 		Routine {
 			var rhythmPhase;
@@ -214,7 +213,7 @@ SnapsPlayer {
 				var temp;
 				var key, sample, pitchClasses;
 				var particle;
-				tatum = (((1 / tempo) * 4) / Snaps.rhythmMaxSubdivision).max(0.05);
+				tatum = 4 / Snaps.rhythmMaxSubdivision;
 				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				key = library.chooseSample(weights);
 				if (key.notNil and: (rhythm[rhythmPhase] == 1)) {
@@ -230,7 +229,7 @@ SnapsPlayer {
 				tatum.wait;
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
-		} .play;
+		} .play(clock, 1);
 	}
 }
 
@@ -306,6 +305,9 @@ SnapsLibrary {
 		samplesDir = rootDir +/+ "samples";
 		metaFile = rootDir +/+ metaFileName;
 		metadata = metaFile.parseYAMLFile;
+		if(metadata.isNil) {
+			Error("JSON parsing returned nil: \"%\"".format(metaFile)).throw;
+		};
 
 		metadata.keysValuesDo { |key, value|
 			var path, pitchClasses;
@@ -692,7 +694,6 @@ SnapsLoopPlayer {
 
 SnapsAlphanumericPlayer {
 	var <>rhythms = #[[4]];
-	var <>tempo = 1;
 	var <scale;
 	var <particles;
 	var <maxParticles = 8;
@@ -728,7 +729,7 @@ SnapsAlphanumericPlayer {
 		playing = false;
 	}
 
-	play {
+	play { |clock|
 		playing = true;
 		Routine {
 			var rhythmPhase;
@@ -738,7 +739,7 @@ SnapsAlphanumericPlayer {
 				var temp;
 				var key, transposition, sample, pitchClasses;
 				var particle;
-				tatum = (((1 / tempo) * 4) / Snaps.rhythmMaxSubdivision).max(0.05);
+				tatum = 4 / Snaps.rhythmMaxSubdivision;
 				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				particles.clean;
 				if (particles.isFull.not) {
@@ -764,6 +765,6 @@ SnapsAlphanumericPlayer {
 				tatum.wait;
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
-		} .play;
+		} .play(clock, 1);
 	}
 }

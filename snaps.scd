@@ -4,7 +4,10 @@ Snaps.defineSynthDefs;
 
 ~library = SnapsLibrary();
 ~library.loadJSON("library.json".resolveRelative);
-~library.loadCategory(\harmonics);
+~library.loadCategory(\lyre_short);
+~library.loadCategory(\tom);
+
+~clock = TempoClock(60 / 60);
 )
 
 
@@ -38,11 +41,21 @@ player.play;
 (
 var player;
 ~player = player = SnapsAlphanumericPlayer(~library);
-player.tempo = 60 / 60;
 player.channelOffset = 0;
 player.scale = [0, 2, 4, 5, 7, 9, 11];
-player.category = \harmonics;
+player.category = \lyre_short;
 player.rhythmKnobPosition = 0.0;
 player.maxParticles = 100;
-player.play;
+player.play(~clock);
+)
+
+(
+var player;
+~player = player = SnapsAlphanumericPlayer(~library);
+player.channelOffset = 0;
+player.scale = [0, 2, 4, 5, 7, 9, 11];
+player.category = \lyre_short;
+player.rhythmKnobPosition = 0.0;
+player.maxParticles = 100;
+player.play(~clock);
 )

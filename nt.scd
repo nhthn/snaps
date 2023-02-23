@@ -30,6 +30,8 @@ MIDIFunc.trace(false);
 (
 var channelOffset, setTempo, rhythms, initialScale;
 
+~clock = TempoClock(60 / 60);
+
 ~scaleNavigatorMidiChannel = 5;
 
 initialScale = (0..11);
@@ -103,7 +105,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 				player.stop;
 				"stop".postln;
 			} {
-				player.play;
+				player.play(~clock);
 				"play".postln;
 			};
 		});
@@ -143,7 +145,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 				player.stop;
 				"stop".postln;
 			} {
-				player.play;
+				player.play(~clock);
 				"play".postln;
 			};
 		});
@@ -162,16 +164,10 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	player;
 };
 
-setTempo = { |tempo|
-	(~oneShotPlayers ++ ~alphanumericPlayers).do { |player|
-		player.tempo = tempo;
-	};
-};
-
 MIDIFunc.cc({ |val, num, chan, source|
 	var bpm;
 	bpm = val.linlin(0, 127, 20, 180);
 	"Set BPM to %".format(bpm).postln;
-	setTempo.(bpm / 60);
+	~clock.tempo = bpm / 60;
 }, ~config["bpmCC"].asInteger, 0, ~srcID);
 )
