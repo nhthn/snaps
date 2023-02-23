@@ -28,9 +28,11 @@ MIDIFunc.trace(false);
 
 
 (
-var channelOffset, setTempo, rhythms;
+var channelOffset, setTempo, rhythms, initialScale;
 
 ~scaleNavigatorMidiChannel = 5;
+
+initialScale = (0..11);
 
 channelOffset = 0;
 
@@ -45,6 +47,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	var playerConfig = ~config["loopPlayers"][i];
 	var loopPlayer, category;
 	loopPlayer = SnapsLoopPlayer(~library);
+	loopPlayer.scale = initialScale;
 	loopPlayer.channelOffset = channelOffset;
 	channelOffset = channelOffset + 2;
 	category = playerConfig["category"].asSymbol;
@@ -80,6 +83,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	var playerConfig = ~config["alphanumericPlayers"][i];
 	var player, category;
 	player = SnapsAlphanumericPlayer(~library);
+	player.scale = initialScale;
 	player.rhythms = rhythms;
 	player.channelOffset = channelOffset;
 	channelOffset = channelOffset + 2;
@@ -118,6 +122,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	var playerConfig = ~config["players"][i];
 	var player;
 	player = SnapsPlayer(~library);
+	player.scale = initialScale;
 	player.rhythms = rhythms;
 	player.channelOffset = channelOffset;
 	channelOffset = channelOffset + 2;
