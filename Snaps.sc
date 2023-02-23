@@ -23,6 +23,7 @@ CancellableTimer {
 Snaps {
 	classvar <minTransposition = -9;
 	classvar <maxTransposition = 5;
+	classvar <rhythmMaxSubdivision = 16;
 
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
@@ -147,10 +148,10 @@ Snaps {
 			rhythm.do { |noteDuration|
 				var logNoteDuration, length, array;
 				logNoteDuration = noteDuration.log2;
-				if(logNoteDuration > 3) {
+				if(noteDuration > Snaps.rhythmMaxSubdivision) {
 					Error("Invalid note duration %".format(noteDuration)).throw;
 				};
-				length = (2 ** (8.log2 - noteDuration.log2)).round.asInteger;
+				length = (2 ** (Snaps.rhythmMaxSubdivision.log2 - noteDuration.log2)).round.asInteger;
 				array = 0 ! length;
 				array[0] = 1;
 				binaryRhythm = binaryRhythm ++ array;
@@ -213,7 +214,7 @@ SnapsPlayer {
 				var temp;
 				var key, sample, pitchClasses;
 				var particle;
-				tatum = ((1 / tempo) / 2).max(0.05);
+				tatum = (((1 / tempo) * 4) / Snaps.rhythmMaxSubdivision).max(0.05);
 				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				key = library.chooseSample(weights);
 				if (key.notNil and: (rhythm[rhythmPhase] == 1)) {
@@ -737,7 +738,7 @@ SnapsAlphanumericPlayer {
 				var temp;
 				var key, transposition, sample, pitchClasses;
 				var particle;
-				tatum = ((1 / tempo) / 2).max(0.05);
+				tatum = (((1 / tempo) * 4) / Snaps.rhythmMaxSubdivision).max(0.05);
 				rhythm = Snaps.getRhythm(rhythms, rhythmKnobPosition);
 				particles.clean;
 				if (particles.isFull.not) {
