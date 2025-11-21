@@ -1,7 +1,7 @@
 (
 ~config = "config.json".resolveRelative.parseYAMLFile;
 ~numPlayers = ~config["players"].size + ~config["alphanumericPlayers"].size + ~config["loopPlayers"].size;
-Server.default.options.memSize =  8192 * 16; // memSize is 8192 by default
+Server.default.options.memSize =  8192 * 32; // memSize is 8192 by default
 Server.default.options.device = "Loopback Audio";
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
@@ -165,6 +165,21 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	}, playerConfig["categoriesCC"].asInteger, 0, ~srcID);
 	player;
 };
+
+MIDIFunc.cc({ |val, num, chan, source|
+	var steps;
+	steps = val.linlin(0, 127, -8, 8).round;  // map CC → transpose steps; tweak range if you want
+	"Global transpose steps: %".format(steps).postln;
+	Snaps.globalTransposition = steps;
+
+	[~loopPlayers, ~alphanumericPlayers, ~oneShotPlayers].do { |group|
+		group.do { |player|
+			if(player.notNil and: { player.respondsTo(\particles) }) {
+				player.particles.setGlobalTransposition;
+			};
+		};
+	};
+}, 60, 0, ~srcID);
 
 MIDIFunc.cc({ |val, num, chan, source|
 	var bpm;

@@ -23,7 +23,8 @@ CancellableTimer {
 Snaps {
 	classvar <minTransposition = -9;
 	classvar <maxTransposition = 5;
-	classvar <rhythmMaxSubdivision = 16;
+	classvar <rhythmMaxSubdivision = 32;
+	classvar <>globalTransposition = 0;  // NEW: getter + setter
 
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
@@ -401,9 +402,13 @@ SnapsLibrary {
 		index = sortedKeys.indexOf(lastKey);
 		sortedKeys2 = sortedKeys[index + 1..] ++ sortedKeys[..index];
 		sortedKeys2.do { |key|
-			transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
-			if(transposition.notNil) {
-				^(key: key, transposition: transposition);
+			var sample;
+			sample = samples[key];
+			if (sample.notNil) {
+				transposition = Snaps.findTransposition(0, sample[\pitchClasses], scale);
+				if (transposition.notNil) {
+					^(key: key, transposition: transposition);
+				};
 			};
 		};
 		^(key: nil, transposition: nil);
@@ -457,6 +462,14 @@ SnapsParticles {
 			particle.setScale(scale);
 		}
 	}
+
+	setGlobalTransposition {
+		particles.do { |particle|
+			if(particle.active and: { particle.synth.notNil }) {
+				particle.synth.set(\rate, particle.getEffectiveTransposition.midiratio);
+			};
+		}
+	}
 }
 
 SnapsParticle {
@@ -467,6 +480,8 @@ SnapsParticle {
 	var <active;
 	var <synth;
 	var <channelOffset;
+	var validTranspositions;
+	var transpositionIndex;
 
 	*new { |key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition = nil|
 		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition);
@@ -485,17 +500,47 @@ SnapsParticle {
 			this.findTransposition;
 		};
 		channelOffset = argChannelOffset;
+		this.computeValidTranspositions;
+	}
+
+	computeValidTranspositions {
+		var all;
+		// All possible transpositions in the allowed range
+		all = (Snaps.minTransposition .. Snaps.maxTransposition);
+		// Keep only those where all pitch classes still fit the current scale
+		validTranspositions = all.select { |t|
+			(((originalPitchClasses + t) % 12).isSubsetOf(scale))
+		};
+		// Fallback: if somehow none are valid, at least keep the current one
+		if(validTranspositions.isEmpty) {
+			validTranspositions = [transposition];
+		};
+		// Where in that list is our current base transposition?
+		transpositionIndex = validTranspositions.indexOf(transposition);
+		if(transpositionIndex.isNil) {
+			transpositionIndex = 0;
+		};
+	}
+
+	getEffectiveTransposition {
+		var list, idx, steps;
+		// if for some reason validTranspositions isn't set, fall back to the base transposition
+		list = validTranspositions ? [transposition];
+		steps = Snaps.globalTransposition;  // CC 60 value mapped to integer steps
+		// step along the valid list; clamp at ends (no wrap)
+		idx = (transpositionIndex + steps).clip(0, list.size - 1);
+		^list[idx];
 	}
 
 	play {
 		if (active.not) { ^nil };
 		switch(buffer.numChannels)
 		{ 1 } {
-			synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\bufMono, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		}
 		{ 2 } {
-			synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\bufStereo, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		} {
 			active = false;
@@ -526,10 +571,11 @@ SnapsParticle {
 		} {
 			scale = argScale;
 			this.findTransposition;
+			this.computeValidTranspositions;
 			if (active.not) {
 				synth.set(\gate, 0);
 			} {
-				synth.set(\rate, transposition.midiratio);
+				synth.set(\rate, this.getEffectiveTransposition.midiratio);
 			};
 		};
 	}
@@ -546,6 +592,10 @@ SnapsLoopPlayer {
 	var synth;
 	var key;
 	var transposition;
+
+	getEffectiveTransposition {
+		^(transposition + Snaps.globalTransposition);
+	}
 
 	*new { |library|
 		^super.new.init(library);
@@ -614,7 +664,7 @@ SnapsLoopPlayer {
 
 		"Looping sample '%' with transposition %".format(key, transposition).postln;
 		Server.default.makeBundle(Server.default.latency, {
-			synth = Synth(\loopStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\loopStereo, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 		});
 	}
 
@@ -637,7 +687,7 @@ SnapsLoopPlayer {
 					transposition = rampTransposition;
 					"Transposing sample '%' to %".format(key, transposition).postln;
 					Server.default.makeBundle(Server.default.latency, {
-						synth.set(\rate, transposition.midiratio);
+						synth.set(\rate, this.getEffectiveTransposition.midiratio);
 					});
 				};
 				^this;
