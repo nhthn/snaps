@@ -32,7 +32,6 @@ var channelOffset, setTempo, rhythms, initialScale;
 
 ~clock = TempoClock(60 / 60);
 
-~scaleNavigatorMidiChannel = 5;
 
 initialScale = (0..11);
 
@@ -47,7 +46,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 ~loopPlayers = ~config["loopPlayers"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["loopPlayers"][i];
-	var loopPlayer, category;
+	var loopPlayer, category, midiChannel;
 	loopPlayer = SnapsLoopPlayer(~library);
 	loopPlayer.scale = initialScale;
 	loopPlayer.channelOffset = channelOffset;
@@ -57,7 +56,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	~library.loadCategory(category);
 	loopPlayer.category = category;
 
-	SnapsMIDI(loopPlayer, ~scaleNavigatorMidiChannel);
+	midiChannel = playerConfig["MidiChannel"].asInteger;
+	SnapsMIDI(loopPlayer, midiChannel);
 
 	MIDIFunc.noteOn({
 		if (timer.notNil) {
@@ -83,7 +83,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 ~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["alphanumericPlayers"][i];
-	var player, category;
+	var player, category, midiChannel;
 	player = SnapsAlphanumericPlayer(~library);
 	player.scale = initialScale;
 	player.rhythms = rhythms;
@@ -94,7 +94,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	~library.loadCategory(category);
 	player.category = category;
 
-	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
+	midiChannel = playerConfig["MidiChannel"].asInteger;
+	SnapsMIDI(player, midiChannel);
 
 	MIDIFunc.noteOn({
 		if (timer.notNil) {
@@ -122,7 +123,7 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 ~oneShotPlayers = ~config["players"].size.collect { |i|
 	var timer;
 	var playerConfig = ~config["players"][i];
-	var player;
+	var player, midiChannel;
 	player = SnapsPlayer(~library);
 	player.scale = initialScale;
 	player.rhythms = rhythms;
@@ -134,7 +135,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 		~library.loadCategory(category.asSymbol);
 	};
 
-	SnapsMIDI(player, ~scaleNavigatorMidiChannel);
+	midiChannel = playerConfig["MidiChannel"].asInteger;
+	SnapsMIDI(player, midiChannel);
 
 	MIDIFunc.noteOn({
 		if (timer.notNil) {

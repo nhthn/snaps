@@ -28,7 +28,7 @@ Snaps {
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
 			var snd;
-			snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
+snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(5.09), doneAction: Done.freeSelf);
 			snd = Pan2.ar(snd, \pan.kr(0));
 			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -37,7 +37,7 @@ Snaps {
 
 		SynthDef(\bufStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
+			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(5.09), doneAction: Done.freeSelf);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -46,7 +46,7 @@ Snaps {
 
 		SynthDef(\loopStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), loop: 1);
+			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(5.09), loop: 1);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0.1, 1, 0.1).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -64,7 +64,7 @@ Snaps {
 
 	*findTransposition { |oldTransposition, originalPitchClasses, scale|
 		var possibleTranspositions;
-		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, 4, -6, 5, 6];
 		possibleTranspositions = possibleTranspositions.select { |transposition|
 			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
 		};
@@ -504,7 +504,7 @@ SnapsParticle {
 
 	findTransposition {
 		var possibleTranspositions;
-		possibleTranspositions = transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, 4, -6, 5, -7, 6];
 		possibleTranspositions = possibleTranspositions.select { |transposition|
 			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
 		};
