@@ -34,9 +34,16 @@ MIDIFunc.trace(false);
 
 
 (
-var channelOffset, setTempo, rhythms, initialScale;
+var channelOffset, setTempo, rhythms, initialScale, baseTempo, tempoFactor;
 
-~clock = TempoClock(60 / 60);
+baseTempo = 60 / 60;
+tempoFactor = 1.0;
+~clock = TempoClock(baseTempo);
+
+setTempo = { |bpm|
+	baseTempo = bpm / 60;
+	~clock.tempo = baseTempo * tempoFactor;
+};
 
 initialScale = (0..11);
 
@@ -227,7 +234,19 @@ MIDIFunc.cc({ |val, num, chan, source|
 MIDIFunc.cc({ |val, num, chan, source|
 	var bpm;
 	bpm = val.linlin(0, 127, 20, 180);
-	"Set BPM to %".format(bpm).postln;
-	~clock.tempo = bpm / 60;
+	"Set BPM to % (base)".format(bpm).postln;
+	setTempo.(bpm);
 }, ~config["bpmCC"].asInteger, 0, ~srcID);
+
+MIDIFunc.cc({ |val, num, chan, source|
+	var factor;
+	// Map CC 56 to 0.25x–4x tempo (clock divide/multiply)
+	factor = val.linexp(0, 127, 0.25, 4.0);
+	tempoFactor = factor;
+	~clock.tempo = baseTempo * tempoFactor;
+	"Clock divide/multiply factor: % (effective BPM: %)".format(
+		factor,
+		(~clock.tempo * 60).round(0.1)
+	).postln;
+}, 56, 0, ~srcID);
 )
