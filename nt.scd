@@ -19,6 +19,12 @@ MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
 MIDIIn.connect(0, MIDIIn.findPort("MIDI Mix", "MIDI Mix"));
 MIDIIn.connectAll;
 ~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
+
+// MIDI Mix LED feedback (for button LEDs)
+~midimixOut = MIDIOut.newByName("MIDI Mix", "MIDI Mix");
+if(~midimixOut.isNil) {
+	"[Snaps] Warning: could not open MIDI Mix for LED feedback".postln;
+};
 )
 
 // Run this to print all MIDI messages to the post window.
@@ -32,7 +38,6 @@ var channelOffset, setTempo, rhythms, initialScale;
 
 ~clock = TempoClock(60 / 60);
 
-
 initialScale = (0..11);
 
 channelOffset = 0;
@@ -44,9 +49,10 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 };
 
 ~loopPlayers = ~config["loopPlayers"].size.collect { |i|
-	var timer;
+	var timer, startNote;
 	var playerConfig = ~config["loopPlayers"][i];
 	var loopPlayer, category, midiChannel;
+
 	loopPlayer = SnapsLoopPlayer(~library);
 	loopPlayer.scale = initialScale;
 	loopPlayer.channelOffset = channelOffset;
@@ -59,6 +65,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	midiChannel = playerConfig["MidiChannel"].asInteger;
 	SnapsMIDI(loopPlayer, midiChannel);
 
+	startNote = playerConfig["startStopMidiNote"].asInteger;
+
 	MIDIFunc.noteOn({
 		if (timer.notNil) {
 			timer.cancel;
@@ -67,12 +75,20 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 			if (loopPlayer.playing) {
 				loopPlayer.stop;
 				"stop".postln;
+				if(~midimixOut.notNil) {
+					// LED off
+					~midimixOut.noteOn(0, startNote, 0);
+				};
 			} {
 				loopPlayer.play;
 				"play".postln;
+				if(~midimixOut.notNil) {
+					// LED on
+					~midimixOut.noteOn(0, startNote, 127);
+				};
 			};
 		});
-	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+	}, startNote, 0, ~srcID);
 
 	MIDIFunc.noteOn({
 		loopPlayer.reRandomize;
@@ -81,9 +97,10 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 };
 
 ~alphanumericPlayers = ~config["alphanumericPlayers"].size.collect { |i|
-	var timer;
+	var timer, startNote;
 	var playerConfig = ~config["alphanumericPlayers"][i];
 	var player, category, midiChannel;
+
 	player = SnapsAlphanumericPlayer(~library);
 	player.scale = initialScale;
 	player.rhythms = rhythms;
@@ -97,6 +114,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	midiChannel = playerConfig["MidiChannel"].asInteger;
 	SnapsMIDI(player, midiChannel);
 
+	startNote = playerConfig["startStopMidiNote"].asInteger;
+
 	MIDIFunc.noteOn({
 		if (timer.notNil) {
 			timer.cancel;
@@ -105,15 +124,25 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 			if (player.playing) {
 				player.stop;
 				"stop".postln;
+				if(~midimixOut.notNil) {
+					// LED off
+					~midimixOut.noteOn(0, startNote, 0);
+				};
 			} {
 				player.play(~clock);
 				"play".postln;
+				if(~midimixOut.notNil) {
+					// LED on
+					~midimixOut.noteOn(0, startNote, 127);
+				};
 			};
 		});
-	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+	}, startNote, 0, ~srcID);
+
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.rhythmKnobPosition = val.linlin(0, 127, 0, 1);
 	}, playerConfig["rhythmCC"].asInteger, 0, ~srcID);
+
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
 	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
@@ -121,9 +150,10 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 };
 
 ~oneShotPlayers = ~config["players"].size.collect { |i|
-	var timer;
+	var timer, startNote;
 	var playerConfig = ~config["players"][i];
 	var player, midiChannel;
+
 	player = SnapsPlayer(~library);
 	player.scale = initialScale;
 	player.rhythms = rhythms;
@@ -138,6 +168,8 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 	midiChannel = playerConfig["MidiChannel"].asInteger;
 	SnapsMIDI(player, midiChannel);
 
+	startNote = playerConfig["startStopMidiNote"].asInteger;
+
 	MIDIFunc.noteOn({
 		if (timer.notNil) {
 			timer.cancel;
@@ -146,18 +178,29 @@ rhythms = ~config["rhythms"].collect { |rhythm|
 			if (player.playing) {
 				player.stop;
 				"stop".postln;
+				if(~midimixOut.notNil) {
+					// LED off
+					~midimixOut.noteOn(0, startNote, 0);
+				};
 			} {
 				player.play(~clock);
 				"play".postln;
+				if(~midimixOut.notNil) {
+					// LED on
+					~midimixOut.noteOn(0, startNote, 127);
+				};
 			};
 		});
-	}, playerConfig["startStopMidiNote"].asInteger, 0, ~srcID);
+	}, startNote, 0, ~srcID);
+
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.rhythmKnobPosition = val.linlin(0, 127, 0, 1);
 	}, playerConfig["rhythmCC"].asInteger, 0, ~srcID);
+
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.maxParticles = val.linlin(0, 127, 1, 40).floor;
 	}, playerConfig["maxParticlesCC"].asInteger, 0, ~srcID);
+
 	MIDIFunc.cc({ |val, num, chan, source|
 		player.weights = ();
 		player.weights[playerConfig["categories"][0].asSymbol] = val.linlin(0, 127, 1, 0);
