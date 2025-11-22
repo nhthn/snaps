@@ -2,6 +2,7 @@
 ~config = "config.json".resolveRelative.parseYAMLFile;
 ~numPlayers = ~config["players"].size + ~config["alphanumericPlayers"].size + ~config["loopPlayers"].size;
 Server.default.options.memSize =  8192 * 32; // memSize is 8192 by default
+Server.default.options.maxNodes = 32768;
 Server.default.options.device = "Loopback Audio";
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
@@ -20,10 +21,18 @@ MIDIIn.connect(0, MIDIIn.findPort("MIDI Mix", "MIDI Mix"));
 MIDIIn.connectAll;
 ~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
 
-// MIDI Mix LED feedback (for button LEDs)
+  ////////////////////////////////////////////////
+  // CLEAR ALL MIDIMix BUTTON LEDS AT STARTUP   //
+  ////////////////////////////////////////////////
+
 ~midimixOut = MIDIOut.newByName("MIDI Mix", "MIDI Mix");
 if(~midimixOut.isNil) {
-	"[Snaps] Warning: could not open MIDI Mix for LED feedback".postln;
+    "[Snaps] Warning: could not open MIDI Mix for LED feedback".postln;
+} {
+    24.do { |n|
+        ~midimixOut.noteOn(0, n, 0);  // LED off
+    };
+    "Cleared all MIDIMix LEDs".postln;
 };
 )
 
@@ -249,4 +258,16 @@ MIDIFunc.cc({ |val, num, chan, source|
 		(~clock.tempo * 60).round(0.1)
 	).postln;
 }, 56, 0, ~srcID);
+
+
+// ------------------------------------------------------------
+// Global Humanize Timing — CC 52
+// Stores a 0.0–1.0 value. No behavior added yet.
+// ------------------------------------------------------------
+MIDIFunc.cc({ |val, num, chan, source|
+    var amt;
+    amt = val.linlin(0, 127, 0.0, 1.0);
+    Snaps.humanizeAmount = amt;
+	"Humanize amount: %".format(Snaps.humanizeAmount).postln;
+}, 52, 0, ~srcID);
 )

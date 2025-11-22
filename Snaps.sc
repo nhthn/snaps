@@ -23,8 +23,9 @@ CancellableTimer {
 Snaps {
 	classvar <minTransposition = -9;
 	classvar <maxTransposition = 5;
-	classvar <rhythmMaxSubdivision = 32;
+	classvar <rhythmMaxSubdivision = 16;
 	classvar <>globalTransposition = 0;  // NEW: getter + setter
+	classvar <>humanizeAmount = 0.0;  // NEW: amount of timing randomness (0.0–1.0)
 
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
@@ -227,7 +228,17 @@ SnapsPlayer {
 					};
 					particles.add(particle);
 				};
-				tatum.wait;
+
+               // humanized wait
+               {
+                   var human, maxFrac, jitter, waitTime;
+                   human = Snaps.humanizeAmount ? 0.0;
+                   maxFrac = 0.25;
+                   jitter = (human * maxFrac).rand2;
+                   waitTime = tatum * (1 + jitter);
+                   waitTime = waitTime.max(0.001);
+                   waitTime.wait;
+               }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play(clock, 1);
@@ -812,7 +823,16 @@ SnapsAlphanumericPlayer {
 						lastKey = key;
 					};
 				};
-				tatum.wait;
+               // humanized wait
+               {
+                   var human, maxFrac, jitter, waitTime;
+                   human = Snaps.humanizeAmount ? 0.0;   // 0.0–1.0
+                   maxFrac = 0.25;                       // max ±25% of tatum
+                   jitter = (human * maxFrac).rand2;     // uniform in [-human*maxFrac, +human*maxFrac]
+                   waitTime = tatum * (1 + jitter);
+                   waitTime = waitTime.max(0.001);       // avoid zero / negative waits
+                   waitTime.wait;
+               }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play(clock, 1);
