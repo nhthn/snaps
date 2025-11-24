@@ -248,16 +248,37 @@ MIDIFunc.cc({ |val, num, chan, source|
 }, ~config["bpmCC"].asInteger, 0, ~srcID);
 
 MIDIFunc.cc({ |val, num, chan, source|
-	var factor;
-	// Map CC 56 to 0.25x–4x tempo (clock divide/multiply)
-	factor = val.linexp(0, 127, 0.25, 4.0);
-	tempoFactor = factor;
-	~clock.tempo = baseTempo * tempoFactor;
-	"Clock divide/multiply factor: % (effective BPM: %)".format(
-		factor,
-		(~clock.tempo * 60).round(0.1)
-	).postln;
+    var factors, idx, factor, fracString, bpm;
+
+    // Discrete musical ratios
+    factors = [1/4, 1/2, 5/8, 4/6, 3/4, 5/6, 1, 9/8, 5/4, 4/3, 3/2, 5/3, 2];
+
+    // Force integer
+    idx = (val.linlin(0, 127, 0, factors.size - 0.0001)).floor.asInteger;
+
+    factor = factors[idx];
+
+    // Pretty-printed fractions
+    fracString = [
+        "1/4", "1/2", "5/8", "2/3", "3/4", "5/6", "1",
+        "9/8", "5/4", "4/3", "3/2", "5/3", "2"
+    ][idx];
+
+    tempoFactor = factor;
+    ~clock.tempo = baseTempo * tempoFactor;
+
+    bpm = (baseTempo * 60).round(0.1);
+
+    "BPM % * % = %"
+        .format(
+            bpm,
+            fracString,
+            ((~clock.tempo * 60).round(0.1))
+        )
+        .postln;
+
 }, 56, 0, ~srcID);
+
 
 
 // ------------------------------------------------------------
