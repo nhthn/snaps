@@ -30,7 +30,7 @@ Snaps {
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
 			var snd;
-snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(0.59), doneAction: Done.freeSelf);
+			snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
 			snd = Pan2.ar(snd, \pan.kr(0));
 			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -39,7 +39,7 @@ snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(0.
 
 		SynthDef(\bufStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(0.59), doneAction: Done.freeSelf);
+						snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -48,7 +48,7 @@ snd = PlayBuf.ar(1, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(0.
 
 		SynthDef(\loopStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(0.59), loop: 1);
+						snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), loop: 1);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0.1, 1, 0.1).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);

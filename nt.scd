@@ -3,7 +3,7 @@
 ~numPlayers = ~config["players"].size + ~config["alphanumericPlayers"].size + ~config["loopPlayers"].size;
 Server.default.options.memSize =  8192 * 32; // memSize is 8192 by default
 Server.default.options.maxNodes = 32768;
-Server.default.options.device = "Loopback Audio";
+Server.default.options.device = ~config["device"];
 Server.default.options.numOutputBusChannels = ~numPlayers * 2;
 )
 
@@ -16,10 +16,14 @@ Snaps.defineSynthDefs;
 
 (
 MIDIClient.init;
-MIDIIn.connect(0, MIDIIn.findPort("IAC Driver", "INTERSTICES"));
-MIDIIn.connect(0, MIDIIn.findPort("MIDI Mix", "MIDI Mix"));
 MIDIIn.connectAll;
-~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") }.uid;
+~srcID = MIDIClient.sources.detect { |e| e.device.containsi("MIDI Mix") };
+if (~srcID.notNil) {
+	~srcID = ~srcID.uid;
+	"Found MIDI Mix (srcID: %)".format(~srcID).postln;
+} {
+	"Warning: MIDI Mix not found. Connect it and re-run this block.".postln;
+};
 
   ////////////////////////////////////////////////
   // CLEAR ALL MIDIMix BUTTON LEDS AT STARTUP   //
