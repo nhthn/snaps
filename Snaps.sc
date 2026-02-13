@@ -24,6 +24,8 @@ Snaps {
 	classvar <minTransposition = -9;
 	classvar <maxTransposition = 5;
 	classvar <rhythmMaxSubdivision = 16;
+	classvar <>globalTransposition = 0;  // NEW: getter + setter
+	classvar <>humanizeAmount = 0.0;  // NEW: amount of timing randomness (0.0–1.0)
 
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
@@ -37,7 +39,7 @@ Snaps {
 
 		SynthDef(\bufStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
+						snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), doneAction: Done.freeSelf);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0, 1, 2).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -46,7 +48,7 @@ Snaps {
 
 		SynthDef(\loopStereo, {
 			var snd;
-			snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), loop: 1);
+						snd = PlayBuf.ar(2, \buf.kr(0), BufRateScale.kr(\buf.kr(0)) * \rate.kr(1).lag(2), loop: 1);
 			snd = Balance2.ar(snd[0], snd[1], \pan.kr(0));
 			snd = snd * Env.asr(0.1, 1, 0.1).ar(Done.freeSelf, \gate.kr(1));
 			snd = snd * \amp.kr(-6.dbamp);
@@ -64,7 +66,7 @@ Snaps {
 
 	*findTransposition { |oldTransposition, originalPitchClasses, scale|
 		var possibleTranspositions;
-		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = oldTransposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, 4, -6, 5, 6];
 		possibleTranspositions = possibleTranspositions.select { |transposition|
 			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
 		};
@@ -226,7 +228,17 @@ SnapsPlayer {
 					};
 					particles.add(particle);
 				};
-				tatum.wait;
+
+               // humanized wait
+               {
+                   var human, maxFrac, jitter, waitTime;
+                   human = Snaps.humanizeAmount ? 0.0;
+                   maxFrac = 2;
+                   jitter = (human * maxFrac).rand2;
+                   waitTime = tatum * (1 + jitter);
+                   waitTime = waitTime.max(0.001);
+                   waitTime.wait;
+               }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play(clock, 1);
@@ -401,9 +413,13 @@ SnapsLibrary {
 		index = sortedKeys.indexOf(lastKey);
 		sortedKeys2 = sortedKeys[index + 1..] ++ sortedKeys[..index];
 		sortedKeys2.do { |key|
-			transposition = Snaps.findTransposition(0, samples[key][\pitchClasses], scale);
-			if(transposition.notNil) {
-				^(key: key, transposition: transposition);
+			var sample;
+			sample = samples[key];
+			if (sample.notNil) {
+				transposition = Snaps.findTransposition(0, sample[\pitchClasses], scale);
+				if (transposition.notNil) {
+					^(key: key, transposition: transposition);
+				};
 			};
 		};
 		^(key: nil, transposition: nil);
@@ -457,6 +473,14 @@ SnapsParticles {
 			particle.setScale(scale);
 		}
 	}
+
+	setGlobalTransposition {
+		particles.do { |particle|
+			if(particle.active and: { particle.synth.notNil }) {
+				particle.synth.set(\rate, particle.getEffectiveTransposition.midiratio);
+			};
+		}
+	}
 }
 
 SnapsParticle {
@@ -467,6 +491,8 @@ SnapsParticle {
 	var <active;
 	var <synth;
 	var <channelOffset;
+	var validTranspositions;
+	var transpositionIndex;
 
 	*new { |key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition = nil|
 		^super.new.init(key, buffer, originalPitchClasses, scale, channelOffset, initialTransposition);
@@ -485,17 +511,47 @@ SnapsParticle {
 			this.findTransposition;
 		};
 		channelOffset = argChannelOffset;
+		this.computeValidTranspositions;
+	}
+
+	computeValidTranspositions {
+		var all;
+		// All possible transpositions in the allowed range
+		all = (Snaps.minTransposition .. Snaps.maxTransposition);
+		// Keep only those where all pitch classes still fit the current scale
+		validTranspositions = all.select { |t|
+			(((originalPitchClasses + t) % 12).isSubsetOf(scale))
+		};
+		// Fallback: if somehow none are valid, at least keep the current one
+		if(validTranspositions.isEmpty) {
+			validTranspositions = [transposition];
+		};
+		// Where in that list is our current base transposition?
+		transpositionIndex = validTranspositions.indexOf(transposition);
+		if(transpositionIndex.isNil) {
+			transpositionIndex = 0;
+		};
+	}
+
+	getEffectiveTransposition {
+		var list, idx, steps;
+		// if for some reason validTranspositions isn't set, fall back to the base transposition
+		list = validTranspositions ? [transposition];
+		steps = Snaps.globalTransposition;  // CC 60 value mapped to integer steps
+		// step along the valid list; clamp at ends (no wrap)
+		idx = (transpositionIndex + steps).clip(0, list.size - 1);
+		^list[idx];
 	}
 
 	play {
 		if (active.not) { ^nil };
 		switch(buffer.numChannels)
 		{ 1 } {
-			synth = Synth(\bufMono, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\bufMono, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		}
 		{ 2 } {
-			synth = Synth(\bufStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\bufStereo, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 			NodeWatcher.register(synth);
 		} {
 			active = false;
@@ -504,7 +560,7 @@ SnapsParticle {
 
 	findTransposition {
 		var possibleTranspositions;
-		possibleTranspositions = transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, -6];
+		possibleTranspositions = transposition + [0, -1, 1, -2, -3, 2, -4, 3, -5, 4, -6, 5, -7, 6];
 		possibleTranspositions = possibleTranspositions.select { |transposition|
 			(Snaps.minTransposition <= transposition) and: { transposition <= Snaps.maxTransposition };
 		};
@@ -526,10 +582,11 @@ SnapsParticle {
 		} {
 			scale = argScale;
 			this.findTransposition;
+			this.computeValidTranspositions;
 			if (active.not) {
 				synth.set(\gate, 0);
 			} {
-				synth.set(\rate, transposition.midiratio);
+				synth.set(\rate, this.getEffectiveTransposition.midiratio);
 			};
 		};
 	}
@@ -546,6 +603,10 @@ SnapsLoopPlayer {
 	var synth;
 	var key;
 	var transposition;
+
+	getEffectiveTransposition {
+		^(transposition + Snaps.globalTransposition);
+	}
 
 	*new { |library|
 		^super.new.init(library);
@@ -614,7 +675,7 @@ SnapsLoopPlayer {
 
 		"Looping sample '%' with transposition %".format(key, transposition).postln;
 		Server.default.makeBundle(Server.default.latency, {
-			synth = Synth(\loopStereo, [buf: buffer, rate: transposition.midiratio, out: channelOffset]);
+			synth = Synth(\loopStereo, [buf: buffer, rate: this.getEffectiveTransposition.midiratio, out: channelOffset]);
 		});
 	}
 
@@ -637,7 +698,7 @@ SnapsLoopPlayer {
 					transposition = rampTransposition;
 					"Transposing sample '%' to %".format(key, transposition).postln;
 					Server.default.makeBundle(Server.default.latency, {
-						synth.set(\rate, transposition.midiratio);
+						synth.set(\rate, this.getEffectiveTransposition.midiratio);
 					});
 				};
 				^this;
@@ -762,7 +823,16 @@ SnapsAlphanumericPlayer {
 						lastKey = key;
 					};
 				};
-				tatum.wait;
+               // humanized wait
+               {
+                   var human, maxFrac, jitter, waitTime;
+                   human = Snaps.humanizeAmount ? 0.0;   // 0.0–1.0
+                   maxFrac = 0.25;                       // max ±25% of tatum
+                   jitter = (human * maxFrac).rand2;     // uniform in [-human*maxFrac, +human*maxFrac]
+                   waitTime = tatum * (1 + jitter);
+                   waitTime = waitTime.max(0.001);       // avoid zero / negative waits
+                   waitTime.wait;
+               }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
 			};
 		} .play(clock, 1);

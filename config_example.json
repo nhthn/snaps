@@ -1,17 +1,21 @@
 {
-	"bpmCC": 62,
-	"rhythms": [
-		[4],
-		[4, 8, 8],
-		[8, 8]
-	],
+    "device": "Loopback Audio",
+
+    "bpmCC": 62,
+
+    "rhythms": [
+        [4],
+        [4, 8, 8],
+        [8, 8]
+    ],
 
     "loopPlayers": [
         {
             "startStopMidiNote": 1,
-			"reRandomizeMidiNote": 3,
+            "reRandomizeMidiNote": 3,
             "indexCC": 16,
-            "category": "string_loops"
+            "category": "string_loops",
+            "MidiChannel": 5
         }
     ],
 
@@ -21,54 +25,54 @@
             "rhythmCC": 20,
             "maxParticlesCC": 21,
             "category": "echorda",
+            "MidiChannel": 5
         },
-		{
+        {
             "startStopMidiNote": 7,
             "rhythmCC": 24,
             "maxParticlesCC": 25,
-            "category": "sia_souls"
+            "category": "sia_souls",
+            "MidiChannel": 5
         },
-		{
+        {
             "startStopMidiNote": 10,
             "rhythmCC": 28,
             "maxParticlesCC": 29,
-            "category": "tape_lyre"
+            "category": "tape_lyre",
+            "MidiChannel": 5
         },
-		{
+        {
             "startStopMidiNote": 13,
             "rhythmCC": 46,
             "maxParticlesCC": 47,
-            "category": "toy_bell"
+            "category": "toy_bell",
+            "MidiChannel": 5
         },
-		{
+        {
             "startStopMidiNote": 16,
             "rhythmCC": 50,
             "maxParticlesCC": 51,
             "categoriesCC": 52,
-            "category": "naverlur_short"
+            "category": "naverlur_short",
+            "MidiChannel": 5
         },
-		{
+        {
             "startStopMidiNote": 19,
             "rhythmCC": 54,
             "maxParticlesCC": 55,
-            "category": "saw_u"
-        },
-
+            "category": "saw_u",
+            "MidiChannel": 5
+        }
     ],
 
     "players": [
-
-
-
-
-
         {
             "startStopMidiNote": 22,
             "rhythmCC": 58,
             "maxParticlesCC": 59,
             "categoriesCC": 60,
-            "categories": ["bassflute"]
+            "categories": ["bassflute"],
+            "MidiChannel": 5
         }
     ]
-
 }
