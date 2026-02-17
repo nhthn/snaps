@@ -27,6 +27,11 @@ Snaps {
 	classvar <>globalTransposition = 0;  // NEW: getter + setter
 	classvar <>humanizeAmount = 0.0;  // NEW: amount of timing randomness (0.0–1.0)
 
+	// When waiting in a loop in a Routine, ensure the wait time is no less than this
+	// duration in seconds. This is a bandage to prevent sclang from locking up when
+	// asked to do heavy computations + waits in a loop.
+	classvar <minWaitSeconds = 0.02;
+
 	*defineSynthDefs {
 		SynthDef(\bufMono, {
 			var snd;
@@ -236,7 +241,7 @@ SnapsPlayer {
                    maxFrac = 2;
                    jitter = (human * maxFrac).rand2;
                    waitTime = tatum * (1 + jitter);
-                   waitTime = waitTime.max(0.001);
+                   waitTime = waitTime.max(clock.tempo * Snaps.minWaitSeconds);       // avoid zero / negative waits
                    waitTime.wait;
                }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
@@ -830,7 +835,7 @@ SnapsAlphanumericPlayer {
                    maxFrac = 0.25;                       // max ±25% of tatum
                    jitter = (human * maxFrac).rand2;     // uniform in [-human*maxFrac, +human*maxFrac]
                    waitTime = tatum * (1 + jitter);
-                   waitTime = waitTime.max(0.001);       // avoid zero / negative waits
+                   waitTime = waitTime.max(clock.tempo * Snaps.minWaitSeconds);       // avoid zero / negative waits
                    waitTime.wait;
                }.();
 				rhythmPhase = (rhythmPhase + 1) % rhythm.size;
