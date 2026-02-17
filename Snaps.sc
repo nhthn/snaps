@@ -228,6 +228,7 @@ SnapsPlayer {
 					};
 					particles.add(particle);
 				};
+				1.wait;
 
                // humanized wait
                {
@@ -823,6 +824,7 @@ SnapsAlphanumericPlayer {
 						lastKey = key;
 					};
 				};
+				1.wait;
                // humanized wait
                {
                    var human, maxFrac, jitter, waitTime;
