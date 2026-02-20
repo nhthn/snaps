@@ -6,6 +6,8 @@ SNAPS requires a database of samples that have been manually tagged with pitch c
 
 SNAPS is structured more as a library than a complete instrument. The file `nt.scd` is an example of SNAPS in practice, mapping SNAPS's various parameters to a MIDI interface. Edit `config.json` to map MIDI controls and select sample categories.
 
+*AI disclosure: I built SNAPS for my client. My client has contributed to the repo using LLM coding tools. I do not use any LLM coding tools myself. --Nathan Ho*
+
 ### Requirements
 
 #### SuperCollider
